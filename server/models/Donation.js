@@ -1,0 +1,47 @@
+
+const mongoose = require("mongoose");
+
+const donationSchema = new mongoose.Schema(
+  {
+    foodName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    foodType: {
+      type: String,
+      required: true
+    },
+
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1
+    },
+
+    location: {
+      type: String,
+      required: true
+    },
+
+    expiryDate: {
+      type: Date,
+      required: true
+    },
+
+    description: {
+      type: String,
+      default: ""
+    },
+
+    status: {
+      type: String,
+      enum: ["Available", "Requested", "Accepted", "Completed", "Expired"],
+      default: "Available"
+    }
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("Donation", donationSchema);

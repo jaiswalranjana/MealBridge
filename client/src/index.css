@@ -548,4 +548,245 @@ button {
     gap: 0;
   }
 }
+.menu-item.active {
+  background: #286044;
+  color: white;
+}
 
+a.menu-item {
+  text-decoration: none;
+}
+
+
+/* Food Donations Page */
+
+.donations-page {
+  padding: 35px 38px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.donations-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.donations-heading h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 25px;
+  color: #183d2b;
+}
+
+.donations-heading p {
+  color: #89938d;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: #26784b;
+  border: 1px solid #dce9df;
+  padding: 11px 16px;
+  border-radius: 8px;
+}
+
+.donations-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #eaf5ed;
+  color: #26784b;
+  padding: 13px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.donations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.donation-card {
+  background: white;
+  border: 1px solid #e8eee9;
+  border-radius: 13px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(20, 50, 30, 0.03);
+}
+
+.donation-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.food-type, .status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.food-type {
+  background: #eef4ef;
+  color: #477354;
+}
+
+.status.available {
+  background: #e5f6e9;
+  color: #24834a;
+}
+
+.status.completed {
+  background: #e9eefb;
+  color: #4665a3;
+}
+
+.status.requested, .status.accepted {
+  background: #fff3dc;
+  color: #a66c16;
+}
+
+.status.expired {
+  background: #fde9e7;
+  color: #c34d40;
+}
+
+.donation-card h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  color: #24412f;
+  margin-bottom: 7px;
+}
+
+.donation-quantity {
+  font-size: 13px;
+  font-weight: 600;
+  color: #328354;
+  margin-bottom: 17px;
+}
+
+.donation-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #758279;
+  font-size: 11px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.donation-description {
+  color: #89938d;
+  font-size: 11px;
+  margin: 14px 0;
+  line-height: 1.5;
+}
+
+.delete-btn {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  background: #fff1ef;
+  color: #d05c50;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-top: 18px;
+}
+
+.delete-btn:hover {
+  background: #ffe2de;
+}
+
+.no-donations, .loading-text {
+  text-align: center;
+  padding: 65px 20px;
+  color: #8b9b90;
+}
+
+.no-donations h3 {
+  color: #405b49;
+  margin: 12px 0 6px;
+}
+
+.no-donations p {
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .donations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .donations-page {
+    padding: 22px 15px;
+  }
+
+  .donations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Recent Donations */
+
+.recent-donations-list {
+  margin-top: 20px;
+}
+
+.recent-donation-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.recent-donation-item:last-child {
+  border-bottom: none;
+}
+
+.recent-donation-icon {
+  background: #eaf5ed;
+  color: #328354;
+  padding: 10px;
+  border-radius: 9px;
+  display: flex;
+}
+
+.recent-donation-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-donation-info h3 {
+  font-size: 12px;
+  color: #294333;
+  margin-bottom: 5px;
+}
+
+.recent-donation-info p {
+  font-size: 10px;
+  color: #929b95;
+  overflow-wrap: anywhere;
+}
+
+.recent-donation-item .status {
+  flex-shrink: 0;
+}

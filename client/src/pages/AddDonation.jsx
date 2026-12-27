@@ -1,4 +1,4 @@
-
+import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, PackagePlus } from "lucide-react";
@@ -22,11 +22,38 @@ function AddDonation() {
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Donation details:", formData);
-    alert("Donation form submitted! API integration coming next.");
-  };
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    const response = await axios.post(
+      "http://localhost:5000/api/donations",
+      formData
+    );
+
+    alert("Donation added successfully!");
+
+    console.log("Saved donation:", response.data.donation);
+
+    setFormData({
+      foodName: "",
+      foodType: "Cooked Food",
+      quantity: "",
+      location: "",
+      expiryDate: "",
+      description: ""
+    });
+
+  } catch (error) {
+    console.error("Donation error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Unable to save donation. Please try again."
+    );
+  }
+};
+
 
   return (
     <div className="form-page">

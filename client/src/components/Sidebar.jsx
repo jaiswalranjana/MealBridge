@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Utensils,
@@ -9,11 +10,11 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { name: "Overview", icon: LayoutDashboard },
-  { name: "Food Donations", icon: Utensils },
-  { name: "Add Donation", icon: PlusCircle },
-  { name: "NGO Requests", icon: ClipboardList },
-  { name: "Impact Analytics", icon: ChartNoAxesCombined }
+  { name: "Overview", icon: LayoutDashboard, path: "/" },
+  { name: "Food Donations", icon: Utensils, path: "/donations" },
+  { name: "Add Donation", icon: PlusCircle, path: "/add-donation" },
+  { name: "NGO Requests", icon: ClipboardList, path: "/requests" },
+  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" }
 ];
 
 function Sidebar() {
@@ -36,10 +37,16 @@ function Sidebar() {
           const Icon = item.icon;
 
           return (
-            <button className="menu-item" key={item.name}>
+            <NavLink
+              to={item.path}
+              className={({ isActive }) =>
+                `menu-item ${isActive ? "active" : ""}`
+              }
+              key={item.name}
+            >
               <Icon size={19} />
               <span>{item.name}</span>
-            </button>
+            </NavLink>
           );
         })}
       </nav>
