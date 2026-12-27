@@ -10,8 +10,10 @@ import {
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import StatCard from "../components/StatCard";
+import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
+  const navigate = useNavigate();
   return (
     <div className="app-layout">
       <Sidebar />
@@ -26,9 +28,12 @@ function Dashboard() {
               <p>Track food donations and make an impact.</p>
             </div>
 
-            <button className="primary-btn">
-              + Add Donation
-            </button>
+           <button
+            className="primary-btn"
+            onClick={() => navigate("/add-donation")}
+            >
+            + Add Donation
+           </button>
           </div>
 
           <div className="stats-grid">
