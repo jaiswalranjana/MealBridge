@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Package, MapPin, Clock, Trash2, RefreshCw } from "lucide-react";
+import { Package, MapPin, Clock, Trash2, RefreshCw, CheckCircle} from "lucide-react";
 
 function Donations() {
   const [donations, setDonations] = useState([]);
@@ -46,6 +46,32 @@ function Donations() {
       alert("Unable to delete donation.");
     }
   };
+
+
+  const handleStatusUpdate = async (id, newStatus) => {
+  try {
+    const response = await axios.patch(
+      `http://localhost:5000/api/donations/${id}/status`,
+      { status: newStatus }
+    );
+
+    setDonations((prev) =>
+      prev.map((donation) =>
+        donation._id === id
+          ? response.data.donation
+          : donation
+      )
+    );
+
+    alert("Donation status updated successfully!");
+  } catch (error) {
+    console.error("Status update error:", error);
+    alert(
+      error.response?.data?.message ||
+      "Unable to update donation status."
+    );
+  }
+};
 
   return (
     <div className="donations-page">
@@ -110,6 +136,22 @@ function Donations() {
                   {donation.description}
                 </p>
               )}
+
+              <div className="status-update">
+                <label>Update Status</label>
+
+                  <select
+               value={donation.status}
+               onChange={(e) =>
+                  handleStatusUpdate(donation._id, e.target.value)
+                  }
+                   >
+               <option value="Available">Available</option>
+               <option value="Requested">Requested</option>
+             <option value="Accepted">Accepted</option>
+                <option value="Completed">Completed</option>
+            </select>
+             </div>
 
               <button
                 className="delete-btn"

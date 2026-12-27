@@ -56,6 +56,50 @@ router.get("/", async (req, res) => {
 });
 
 
+// PATCH: Update donation status
+router.patch("/:id/status", async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "Available",
+      "Requested",
+      "Accepted",
+      "Completed"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid donation status"
+      });
+    }
+
+    const updatedDonation = await Donation.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedDonation) {
+      return res.status(404).json({
+        message: "Donation not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Donation status updated successfully!",
+      donation: updatedDonation
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to update donation status",
+      error: error.message
+    });
+  }
+});
+
+
 // DELETE: Remove a donation
 router.delete("/:id", async (req, res) => {
   try {
