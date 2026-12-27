@@ -790,3 +790,69 @@ a.menu-item {
 .recent-donation-item .status {
   flex-shrink: 0;
 }
+
+
+/* NGO Authentication Pages */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f3f8f4;
+  padding: 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+.auth-card h1 {
+  color: #245b3e;
+  margin-bottom: 8px;
+}
+
+.auth-card p {
+  color: #718078;
+  margin-bottom: 22px;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 15px;
+  border: 1px solid #dce7df;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.auth-card input:focus {
+  border-color: #286044;
+}
+
+.auth-card button {
+  width: 100%;
+  padding: 13px;
+  background: #286044;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.auth-card button:hover {
+  background: #1d4c34;
+}
+
+.auth-card a {
+  color: #286044;
+  font-weight: 600;
+  text-decoration: none;
+}
