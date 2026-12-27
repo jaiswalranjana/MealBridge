@@ -5,7 +5,7 @@ const cors = require("cors");
 require("dotenv").config();
 const donationRoutes = require("./routes/donationRoutes");
 const ngoRoutes = require("./routes/ngoRoutes");
-
+const donorRoutes = require("./routes/donorRoutes");
 const app = express();
 
 // Middleware
@@ -15,6 +15,7 @@ app.use(express.json());
 // API Routes
 app.use("/api/donations", donationRoutes);
 app.use("/api/ngos", ngoRoutes);
+app.use("/api/donors", donorRoutes);
 
 // Default route
 app.get("/", (req, res) => {
