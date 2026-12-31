@@ -10,6 +10,7 @@ import {
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import StatCard from "../components/StatCard";
+import FeedbackBanner from "../components/FeedbackBanner";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../api/api";
@@ -17,6 +18,7 @@ import api from "../api/api";
 function Dashboard() {
   const navigate = useNavigate();
   const [donations, setDonations] = useState([]);
+  const [feedback, setFeedback] = useState(null);
 
 useEffect(() => {
   const fetchDonations = async () => {
@@ -28,6 +30,10 @@ useEffect(() => {
       setDonations(response.data);
     } catch (error) {
       console.error("Dashboard data error:", error);
+      setFeedback({
+        type: "error",
+        message: "Unable to load your dashboard donations right now."
+      });
     }
   };
 
@@ -69,6 +75,12 @@ const completedFood = donations
            </button>
           </div>
 
+          <FeedbackBanner
+            type={feedback?.type}
+            message={feedback?.message}
+            onClose={() => setFeedback(null)}
+          />
+
           <div className="stats-grid">
            <StatCard
                  title="Total Donations"
@@ -106,7 +118,11 @@ const completedFood = donations
                   <h2>Recent Donations</h2>
                   <p>Latest food donation activity</p>
                 </div>
-                <button className="text-btn">
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => navigate("/donor/donations")}
+                >
                   View all <ArrowUpRight size={16} />
                 </button>
               </div>

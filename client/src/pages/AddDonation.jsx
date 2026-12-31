@@ -2,9 +2,13 @@ import api from "../api/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, PackagePlus } from "lucide-react";
+import FeedbackBanner from "../components/FeedbackBanner";
 
 function AddDonation() {
   const navigate = useNavigate();
+
+  const [feedback, setFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     foodName: "",
@@ -24,15 +28,18 @@ function AddDonation() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFeedback(null);
+    setSubmitting(true);
 
     try {
-      const response = await api.post("/donations", formData, {
+      await api.post("/donations", formData, {
         authRole: "donor"
       });
 
-      alert("Donation added successfully!");
-
-      console.log("Saved donation:", response.data.donation);
+      setFeedback({
+        type: "success",
+        message: "Donation added successfully! It is now visible to NGOs."
+      });
 
       setFormData({
         foodName: "",
@@ -46,10 +53,14 @@ function AddDonation() {
     } catch (error) {
       console.error("Donation error:", error);
 
-      alert(
-        error.response?.data?.message ||
-        "Unable to save donation. Please try again."
-      );
+      setFeedback({
+        type: "error",
+        message:
+          error.response?.data?.message ||
+          "Unable to save donation. Please try again."
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -70,6 +81,12 @@ function AddDonation() {
       </div>
 
       <form className="donation-form" onSubmit={handleSubmit}>
+        <FeedbackBanner
+          type={feedback?.type}
+          message={feedback?.message}
+          onClose={() => setFeedback(null)}
+        />
+
         <div className="form-group">
           <label>Food Name</label>
           <input
@@ -151,8 +168,8 @@ function AddDonation() {
           and the food has been stored and handled appropriately.
         </label>
 
-        <button type="submit" className="primary-btn submit-btn">
-          Submit Donation
+        <button type="submit" className="primary-btn submit-btn" disabled={submitting}>
+          {submitting ? "Submitting..." : "Submit Donation"}
         </button>
       </form>
     </div>

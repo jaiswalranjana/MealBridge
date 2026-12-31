@@ -2,9 +2,13 @@
 import { useState } from "react";
 import api from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
+import FeedbackBanner from "../components/FeedbackBanner";
 
 function DonorRegister() {
   const navigate = useNavigate();
+
+  const [feedback, setFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     organizationName: "",
@@ -24,18 +28,27 @@ function DonorRegister() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFeedback(null);
+    setSubmitting(true);
 
     try {
       await api.post("/donors/register", formData);
 
-      alert("Donor registered successfully!");
-      navigate("/donor-login");
+      setFeedback({
+        type: "success",
+        message: "Donor registered successfully! Redirecting to login..."
+      });
+      setTimeout(() => navigate("/donor-login"), 900);
 
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
-        "Registration failed. Please try again."
-      );
+      setFeedback({
+        type: "error",
+        message:
+          error.response?.data?.message ||
+          "Registration failed. Please try again."
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -44,6 +57,12 @@ function DonorRegister() {
       <form className="auth-card" onSubmit={handleSubmit}>
         <h1>Register as Donor</h1>
         <p>Join MealBridge and help reduce food waste.</p>
+
+        <FeedbackBanner
+          type={feedback?.type}
+          message={feedback?.message}
+          onClose={() => setFeedback(null)}
+        />
 
         <input
           name="organizationName"
@@ -100,7 +119,9 @@ function DonorRegister() {
           required
         />
 
-        <button type="submit">Register as Donor</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Registering..." : "Register as Donor"}
+        </button>
 
         <p>
           Already registered? <Link to="/donor-login">Login</Link>

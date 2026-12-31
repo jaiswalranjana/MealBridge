@@ -8,13 +8,16 @@ import {
   Trash2,
   RefreshCw
 } from "lucide-react";
+import FeedbackBanner from "../components/FeedbackBanner";
 
 function Donations() {
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState(null);
 
   const fetchDonations = async () => {
     setLoading(true);
+    setFeedback(null);
     try {
       const response = await api.get("/donations/mine", {
         authRole: "donor"
@@ -23,7 +26,10 @@ function Donations() {
       setDonations(response.data);
     } catch (error) {
       console.error("Error fetching donations:", error);
-      alert("Unable to fetch donations.");
+      setFeedback({
+        type: "error",
+        message: error.response?.data?.message || "Unable to fetch donations."
+      });
     } finally {
       setLoading(false);
     }
@@ -44,7 +50,11 @@ function Donations() {
       } catch (error) {
         console.error("Error fetching donations:", error);
         if (!ignore) {
-          alert("Unable to fetch donations.");
+          setFeedback({
+            type: "error",
+            message:
+              error.response?.data?.message || "Unable to fetch donations."
+          });
         }
       } finally {
         if (!ignore) {
@@ -73,13 +83,19 @@ function Donations() {
       setDonations((prev) =>
         prev.filter((donation) => donation._id !== id)
       );
+      setFeedback({
+        type: "success",
+        message: "Donation deleted successfully."
+      });
 
     } catch (error) {
       console.error("Delete error:", error);
-      alert(
-        error.response?.data?.message ||
-        "Unable to delete donation."
-      );
+      setFeedback({
+        type: "error",
+        message:
+          error.response?.data?.message ||
+          "Unable to delete donation."
+      });
     }
   };
 
@@ -99,14 +115,19 @@ function Donations() {
         )
       );
 
-      alert("Donation status updated successfully!");
+      setFeedback({
+        type: "success",
+        message: "Donation status updated successfully."
+      });
 
     } catch (error) {
       console.error("Status update error:", error);
-      alert(
-        error.response?.data?.message ||
-        "Unable to update donation status."
-      );
+      setFeedback({
+        type: "error",
+        message:
+          error.response?.data?.message ||
+          "Unable to update donation status."
+      });
     }
   };
 
@@ -122,6 +143,12 @@ function Donations() {
           <RefreshCw size={16} /> Refresh
         </button>
       </div>
+
+      <FeedbackBanner
+        type={feedback?.type}
+        message={feedback?.message}
+        onClose={() => setFeedback(null)}
+      />
 
       <div className="donations-count">
         <Package size={20} />

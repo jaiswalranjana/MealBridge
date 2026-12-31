@@ -1130,3 +1130,58 @@ a.menu-item {
   align-items: center;
   gap: 7px;
 }
+
+/* Feedback Banner */
+
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+}
+
+.feedback-banner.success {
+  background: #e9f7ee;
+  color: #1e6b3f;
+  border-color: #bfe6cb;
+}
+
+.feedback-banner.error {
+  background: #fdeeee;
+  color: #b4392e;
+  border-color: #f4c6c2;
+}
+
+.feedback-banner.info {
+  background: #edf4fb;
+  color: #2c5a8a;
+  border-color: #c5dcf3;
+}
+
+.feedback-icon {
+  flex-shrink: 0;
+}
+
+.feedback-text {
+  flex: 1;
+  line-height: 1.45;
+}
+
+.feedback-close {
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feedback-close:hover {
+  opacity: 1;
+}

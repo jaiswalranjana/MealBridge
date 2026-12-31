@@ -3,9 +3,13 @@ import { useState } from "react";
 import api from "../api/api";
 import { setAuth } from "../utils/auth";
 import { useNavigate, Link } from "react-router-dom";
+import FeedbackBanner from "../components/FeedbackBanner";
 
 function DonorLogin() {
   const navigate = useNavigate();
+
+  const [feedback, setFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -21,21 +25,24 @@ function DonorLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFeedback(null);
+    setSubmitting(true);
 
     try {
       const response = await api.post("/donors/login", formData);
 
       setAuth("donor", response.data.token, response.data.donor);
-
-      alert("Login successful!");
-
       navigate("/donor/dashboard");
 
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
-        "Login failed. Please check your credentials."
-      );
+      setFeedback({
+        type: "error",
+        message:
+          error.response?.data?.message ||
+          "Login failed. Please check your credentials."
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -44,6 +51,12 @@ function DonorLogin() {
       <form className="auth-card" onSubmit={handleSubmit}>
         <h1>Donor Login</h1>
         <p>Welcome back to MealBridge!</p>
+
+        <FeedbackBanner
+          type={feedback?.type}
+          message={feedback?.message}
+          onClose={() => setFeedback(null)}
+        />
 
         <input
           type="email"
@@ -63,7 +76,9 @@ function DonorLogin() {
           required
         />
 
-        <button type="submit">Login</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Logging in..." : "Login"}
+        </button>
 
         <p>
           Don't have an account?{" "}
