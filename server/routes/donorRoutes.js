@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -31,18 +30,24 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
+        message: "Please provide a valid email address"
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
       return res.status(400).json({
         message: "Password must be at least 6 characters"
       });
     }
 
-    const existingDonor = await Donor.findOne({
-      email: email.toLowerCase().trim()
-    });
+    const existingDonor = await Donor.findOne({ email: normalizedEmail });
 
     if (existingDonor) {
-      return res.status(400).json({
+      return res.status(409).json({
         message: "Donor already registered with this email"
       });
     }
@@ -50,12 +55,12 @@ router.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newDonor = new Donor({
-      organizationName,
+      organizationName: organizationName.trim(),
       organizationType,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
-      phone,
-      location
+      phone: phone.trim(),
+      location: location.trim()
     });
 
     await newDonor.save();
@@ -63,11 +68,22 @@ router.post("/register", async (req, res) => {
     res.status(201).json({
       message: "Donor registered successfully!"
     });
-
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "Donor already registered with this email"
+      });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        message: "Invalid registration details. Please check your inputs."
+      });
+    }
+
+    console.error("Donor registration error:", error);
     res.status(500).json({
-      message: "Donor registration failed",
-      error: error.message
+      message: "Donor registration failed. Please try again later."
     });
   }
 });
@@ -84,9 +100,9 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const donor = await Donor.findOne({
-      email: email.toLowerCase().trim()
-    });
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const donor = await Donor.findOne({ email: normalizedEmail });
 
     if (!donor) {
       return res.status(401).json({
@@ -94,10 +110,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      donor.password
-    );
+    const isPasswordValid = await bcrypt.compare(password, donor.password);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -119,14 +132,14 @@ router.post("/login", async (req, res) => {
         organizationName: donor.organizationName,
         organizationType: donor.organizationType,
         email: donor.email,
+        phone: donor.phone,
         location: donor.location
       }
     });
-
   } catch (error) {
+    console.error("Donor login error:", error);
     res.status(500).json({
-      message: "Donor login failed",
-      error: error.message
+      message: "Donor login failed. Please try again later."
     });
   }
 });
