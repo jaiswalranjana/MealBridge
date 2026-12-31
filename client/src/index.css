@@ -2062,3 +2062,47 @@ a.menu-item {
   margin-top: 8px;
   border-radius: 8px;
 }
+
+/* Accessibility & Focus States */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #1f6f44;
+  outline-offset: 2px;
+}
+
+.navbar p,
+.page-heading p,
+.donations-heading p,
+.stat-info span,
+.panel-heading p {
+  color: #5c6d63;
+}
+
+@media (max-width: 600px) {
+  .data-table th,
+  .data-table td {
+    padding: 10px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .bar-chart-grid {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
