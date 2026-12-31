@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { X, Send } from "lucide-react";
-
-const toLocalDateTimeInput = (dateValue) => {
-  const date = new Date(dateValue);
-  const offsetMs = date.getTimezoneOffset() * 60000;
-  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
-};
+import { toLocalDateTimeInput } from "../utils/dateUtils";
 
 function RequestModal({ donation, submitting, onClose, onSubmit }) {
   const [message, setMessage] = useState("");

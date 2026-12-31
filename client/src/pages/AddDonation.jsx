@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, PackagePlus } from "lucide-react";
 import FeedbackBanner from "../components/FeedbackBanner";
+import { toLocalDateTimeInput } from "../utils/dateUtils";
 
 function AddDonation() {
   const navigate = useNavigate();
@@ -29,10 +30,26 @@ function AddDonation() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
+
+    const parsedExpiry = new Date(formData.expiryDate);
+    if (Number.isNaN(parsedExpiry.getTime()) || parsedExpiry.getTime() <= Date.now()) {
+      setFeedback({
+        type: "error",
+        message: "Please choose a future pickup/expiry deadline in your local time."
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await api.post("/donations", formData, {
+      const payload = {
+        ...formData,
+        quantity: Number(formData.quantity),
+        expiryDate: parsedExpiry.toISOString()
+      };
+
+      await api.post("/donations", payload, {
         authRole: "donor"
       });
 
@@ -144,7 +161,7 @@ function AddDonation() {
           <input
             type="datetime-local"
             name="expiryDate"
-            min={new Date().toISOString().slice(0, 16)}
+            min={toLocalDateTimeInput()}
             value={formData.expiryDate}
             onChange={handleChange}
             required
