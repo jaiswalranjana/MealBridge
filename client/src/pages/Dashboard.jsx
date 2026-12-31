@@ -45,7 +45,7 @@ const completedFood = donations
   .reduce((total, item) => total + Number(item.quantity), 0);
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar role="donor" />
 
       <main className="main-content">
         <Navbar />

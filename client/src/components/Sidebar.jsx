@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Utensils,
@@ -8,25 +8,54 @@ import {
   Leaf,
   LogOut
 } from "lucide-react";
+import { clearAuth, getLoginPath } from "../utils/auth";
 
-const menuItems = [
-  { name: "Overview", icon: LayoutDashboard, path: "/" },
-  { name: "Food Donations", icon: Utensils, path: "/donations" },
+const donorMenuItems = [
+  { name: "Overview", icon: LayoutDashboard, path: "/donor/dashboard" },
+  { name: "My Donations", icon: Utensils, path: "/donor/donations" },
   { name: "Add Donation", icon: PlusCircle, path: "/add-donation" },
-  { name: "NGO Requests", icon: ClipboardList, path: "/requests" },
+  { name: "NGO Requests", icon: ClipboardList, path: "/donor/requests" },
   { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" }
 ];
 
-function Sidebar() {
+const ngoMenuItems = [
+  { name: "Overview", icon: LayoutDashboard, path: "/ngo/dashboard" },
+  { name: "Available Food", icon: Utensils, path: "/ngo/donations" },
+  { name: "My Requests", icon: ClipboardList, path: "/ngo/requests" },
+  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" }
+];
+
+function Sidebar({ role = "donor" }) {
+  const navigate = useNavigate();
+  const menuItems = role === "ngo" ? ngoMenuItems : donorMenuItems;
+
+  const handleLogout = () => {
+    clearAuth(role);
+    navigate(getLoginPath(role), { replace: true });
+  };
+
   return (
     <aside className="sidebar">
-      <div className="brand">
+      <div
+        className="brand"
+        onClick={() =>
+          navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard")
+        }
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard");
+          }
+        }}
+        style={{ cursor: "pointer" }}
+      >
         <div className="brand-icon">
           <Leaf size={23} />
         </div>
         <div>
           <h2>MealBridge</h2>
-          <span>Food for everyone</span>
+          <span>{role === "ngo" ? "NGO Portal" : "Donor Portal"}</span>
         </div>
       </div>
 
@@ -52,7 +81,7 @@ function Sidebar() {
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="menu-item">
+        <button className="menu-item" type="button" onClick={handleLogout}>
           <LogOut size={19} />
           <span>Logout</span>
         </button>
