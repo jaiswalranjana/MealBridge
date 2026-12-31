@@ -9,6 +9,11 @@ const donationSchema = new mongoose.Schema(
       trim: true
     },
 
+    donor: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Donor",
+  required: true
+},
     foodType: {
       type: String,
       required: true
