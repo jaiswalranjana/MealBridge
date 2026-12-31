@@ -894,6 +894,56 @@ a.menu-item {
   cursor: pointer;
 }
 
+.home-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-navbar button.outline-btn {
+  padding: 10px 20px;
+  border: 1px solid #286044;
+  border-radius: 8px;
+  background: white;
+  color: #286044;
+  cursor: pointer;
+}
+
+.home-navbar button.outline-btn:hover {
+  background: #eaf5ed;
+}
+
+.home-navbar button.solid-btn {
+  padding: 10px 20px;
+  border: 1px solid #286044;
+  border-radius: 8px;
+  background: #286044;
+  color: white;
+  cursor: pointer;
+}
+
+.home-navbar button.solid-btn:hover {
+  background: #1d4c34;
+}
+
+.role-card .role-card-login {
+  min-height: auto;
+  margin-top: 14px;
+  font-size: 13px;
+  text-align: center;
+  color: #718078;
+}
+
+.role-card .role-card-login a {
+  color: #286044;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.role-card .role-card-login a:hover {
+  text-decoration: underline;
+}
+
 .hero-section {
   flex: 1;
   text-align: center;
@@ -992,6 +1042,12 @@ a.menu-item {
 }
 
 @media (max-width: 600px) {
+  .home-navbar {
+    padding: 16px 5%;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
   .hero-section {
     padding: 50px 18px;
   }

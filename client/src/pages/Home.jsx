@@ -1,5 +1,4 @@
-
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Utensils, HandHeart, ArrowRight, Leaf } from "lucide-react";
 
 function Home() {
@@ -8,10 +7,25 @@ function Home() {
   return (
     <div className="home-page">
       <nav className="home-navbar">
-        <h2><Leaf /> MealBridge</h2>
-        <button onClick={() => navigate("/ngo-login")}>
-          Login
-        </button>
+        <h2>
+          <Leaf /> MealBridge
+        </h2>
+        <div className="home-nav-actions">
+          <button
+            type="button"
+            className="outline-btn"
+            onClick={() => navigate("/donor-login")}
+          >
+            Donor Login
+          </button>
+          <button
+            type="button"
+            className="solid-btn"
+            onClick={() => navigate("/ngo-login")}
+          >
+            NGO Login
+          </button>
+        </div>
       </nav>
 
       <section className="hero-section">
@@ -19,7 +33,7 @@ function Home() {
 
         <h1>
           Turning Surplus Food Into
-          <span> Hope & Happiness.</span>
+          <span> Hope &amp; Happiness.</span>
         </h1>
 
         <p>
@@ -30,36 +44,40 @@ function Home() {
         <h3>How would you like to continue?</h3>
 
         <div className="role-cards">
-
           <div className="role-card">
             <Utensils size={35} />
-            <h2>I'm a Donor</h2>
+            <h2>I&apos;m a Donor</h2>
             <p>
               College, restaurant or event organizer?
               Share your surplus food with those in need.
             </p>
-            <button onClick={() => navigate("/donor-register")}>
+            <button type="button" onClick={() => navigate("/donor-register")}>
               Continue as Donor <ArrowRight size={17} />
             </button>
+            <p className="role-card-login">
+              Already registered? <Link to="/donor-login">Donor Login</Link>
+            </p>
           </div>
 
           <div className="role-card">
             <HandHeart size={35} />
-            <h2>I'm an NGO</h2>
+            <h2>I&apos;m an NGO</h2>
             <p>
               Register your NGO and discover available
               food donations in your area.
             </p>
-            <button onClick={() => navigate("/ngo-register")}>
+            <button type="button" onClick={() => navigate("/ngo-register")}>
               Continue as NGO <ArrowRight size={17} />
             </button>
+            <p className="role-card-login">
+              Already registered? <Link to="/ngo-login">NGO Login</Link>
+            </p>
           </div>
-
         </div>
       </section>
 
       <footer>
-       MealBridge. Together, let's reduce food waste.
+        © 2026 MealBridge. Together, let&apos;s reduce food waste.
       </footer>
     </div>
   );
