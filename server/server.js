@@ -6,6 +6,7 @@ require("dotenv").config();
 const donationRoutes = require("./routes/donationRoutes");
 const ngoRoutes = require("./routes/ngoRoutes");
 const donorRoutes = require("./routes/donorRoutes");
+const requestRoutes = require("./routes/requestRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,6 +29,7 @@ app.use(express.json());
 app.use("/api/donations", donationRoutes);
 app.use("/api/ngos", ngoRoutes);
 app.use("/api/donors", donorRoutes);
+app.use("/api/requests", requestRoutes);
 
 // Health / default route
 app.get("/", (req, res) => {
