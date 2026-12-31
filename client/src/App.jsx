@@ -8,6 +8,7 @@ import AddDonation from "./pages/AddDonation";
 import Donations from "./pages/Donations";
 import DonationDetails from "./pages/DonationDetails";
 import DonorRequests from "./pages/DonorRequests";
+import ImpactAnalytics from "./pages/ImpactAnalytics";
 import NGORegister from "./pages/NGORegister";
 import NGOLogin from "./pages/NGOLogin";
 import DonorRegister from "./pages/DonorRegister";
@@ -15,27 +16,6 @@ import DonorLogin from "./pages/DonorLogin";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { isAuthenticated } from "./utils/auth";
-import Sidebar from "./components/Sidebar";
-import Navbar from "./components/Navbar";
-
-function SectionPlaceholder({ role, title, description }) {
-  return (
-    <div className="app-layout">
-      <Sidebar role={role} />
-      <main className="main-content">
-        <Navbar role={role} title={title} subtitle={description} />
-        <section className="dashboard-content">
-          <div className="panel">
-            <div className="empty-state">
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
 
 function SharedProtectedRoute({ children }) {
   if (isAuthenticated("donor")) {
@@ -147,13 +127,7 @@ function App() {
           path="/analytics"
           element={
             <SharedProtectedRoute>
-              {(activeRole) => (
-                <SectionPlaceholder
-                  role={activeRole}
-                  title="Impact Analytics"
-                  description="Live donation and redistribution metrics are coming in Phase 6."
-                />
-              )}
+              {(activeRole) => <ImpactAnalytics role={activeRole} />}
             </SharedProtectedRoute>
           }
         />
