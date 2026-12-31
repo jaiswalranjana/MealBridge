@@ -9,6 +9,7 @@ import Donations from "./pages/Donations";
 import DonationDetails from "./pages/DonationDetails";
 import DonorRequests from "./pages/DonorRequests";
 import ImpactAnalytics from "./pages/ImpactAnalytics";
+import Profile from "./pages/Profile";
 import NGORegister from "./pages/NGORegister";
 import NGOLogin from "./pages/NGOLogin";
 import DonorRegister from "./pages/DonorRegister";
@@ -128,6 +129,16 @@ function App() {
           element={
             <SharedProtectedRoute>
               {(activeRole) => <ImpactAnalytics role={activeRole} />}
+            </SharedProtectedRoute>
+          }
+        />
+
+        {/* Shared Profile Route */}
+        <Route
+          path="/profile"
+          element={
+            <SharedProtectedRoute>
+              {(activeRole) => <Profile role={activeRole} />}
             </SharedProtectedRoute>
           }
         />

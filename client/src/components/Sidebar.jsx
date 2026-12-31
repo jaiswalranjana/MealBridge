@@ -5,6 +5,7 @@ import {
   PlusCircle,
   ClipboardList,
   ChartNoAxesCombined,
+  UserCircle,
   Leaf,
   LogOut
 } from "lucide-react";
@@ -15,14 +16,16 @@ const donorMenuItems = [
   { name: "My Donations", icon: Utensils, path: "/donor/donations" },
   { name: "Add Donation", icon: PlusCircle, path: "/add-donation" },
   { name: "NGO Requests", icon: ClipboardList, path: "/donor/requests" },
-  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" }
+  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" },
+  { name: "Profile", icon: UserCircle, path: "/profile" }
 ];
 
 const ngoMenuItems = [
   { name: "Overview", icon: LayoutDashboard, path: "/ngo/dashboard" },
   { name: "Available Food", icon: Utensils, path: "/ngo/donations" },
   { name: "My Requests", icon: ClipboardList, path: "/ngo/requests" },
-  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" }
+  { name: "Impact Analytics", icon: ChartNoAxesCombined, path: "/analytics" },
+  { name: "Profile", icon: UserCircle, path: "/profile" }
 ];
 
 function Sidebar({ role = "donor" }) {

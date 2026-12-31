@@ -1,4 +1,5 @@
 import { UserCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { getUser } from "../utils/auth";
 
 function Navbar({
@@ -6,6 +7,7 @@ function Navbar({
   title = "Dashboard Overview",
   subtitle = "Welcome back! Here's what's happening today."
 }) {
+  const navigate = useNavigate();
   const user = getUser(role);
   const displayName =
     role === "ngo"
@@ -26,13 +28,17 @@ function Navbar({
       </div>
 
       <div className="navbar-actions">
-        <div className="profile">
+        <button
+          type="button"
+          className="profile profile-link-btn"
+          onClick={() => navigate("/profile")}
+        >
           <UserCircle size={34} />
           <div>
             <strong>{displayName}</strong>
             <span>{displayRole}</span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );
