@@ -27,7 +27,7 @@ function NGOLogin() {
       setAuth("ngo", response.data.token, response.data.ngo);
 
       alert("Login successful!");
-      navigate("/donations");
+      navigate("/ngo/dashboard");
 
     } catch (error) {
       alert(

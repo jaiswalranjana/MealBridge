@@ -16,7 +16,9 @@ function Donations() {
   const fetchDonations = async () => {
     setLoading(true);
     try {
-      const response = await api.get("/donations");
+      const response = await api.get("/donations/mine", {
+        authRole: "donor"
+      });
 
       setDonations(response.data);
     } catch (error) {
@@ -32,7 +34,9 @@ function Donations() {
 
     const loadDonations = async () => {
       try {
-        const response = await api.get("/donations");
+        const response = await api.get("/donations/mine", {
+          authRole: "donor"
+        });
 
         if (!ignore) {
           setDonations(response.data);

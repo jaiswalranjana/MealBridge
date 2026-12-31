@@ -21,7 +21,9 @@ function Dashboard() {
 useEffect(() => {
   const fetchDonations = async () => {
     try {
-      const response = await api.get("/donations");
+      const response = await api.get("/donations/mine", {
+        authRole: "donor"
+      });
 
       setDonations(response.data);
     } catch (error) {
