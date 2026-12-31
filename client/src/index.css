@@ -1185,3 +1185,29 @@ a.menu-item {
 .feedback-close:hover {
   opacity: 1;
 }
+
+/* Request Actions & Indicators */
+
+.request-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.requested-indicator {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #eaf5ed;
+  color: #246f43;
+  font-size: 12px;
+  font-weight: 600;
+}

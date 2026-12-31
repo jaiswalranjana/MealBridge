@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import NGODashboard from "./pages/NGODashboard";
+import NGOAvailableDonations from "./pages/NGOAvailableDonations";
 import AddDonation from "./pages/AddDonation";
 import Donations from "./pages/Donations";
 import NGORegister from "./pages/NGORegister";
@@ -118,11 +119,7 @@ function App() {
           path="/ngo/donations"
           element={
             <ProtectedRoute role="ngo">
-              <SectionPlaceholder
-                role="ngo"
-                title="Available Food Donations"
-                description="Browse and request available surplus food listings."
-              />
+              <NGOAvailableDonations />
             </ProtectedRoute>
           }
         />
