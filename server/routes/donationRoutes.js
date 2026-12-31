@@ -98,10 +98,61 @@ router.post("/", protect("donor"), async (req, res) => {
 });
 
 
-// GET: Fetch all donations
+// GET: Fetch donations created by the logged-in donor
+router.get("/mine", protect("donor"), async (req, res) => {
+  try {
+    const donations = await Donation.find({ donor: req.user.id })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(donations);
+  } catch (error) {
+    console.error("Fetch donor donations error:", error);
+    res.status(500).json({
+      message: "Failed to fetch your donations. Please try again later."
+    });
+  }
+});
+
+
+// GET: Fetch available non-expired donations for NGOs
+router.get("/available", protect("ngo"), async (req, res) => {
+  try {
+    const now = new Date();
+    const donations = await Donation.find({
+      status: "Available",
+      expiryDate: { $gt: now }
+    })
+      .populate("donor", "organizationName organizationType location phone")
+      .sort({ expiryDate: 1 });
+
+    const safeDonations = donations.map((doc) => {
+      const obj = doc.toObject();
+      if (!obj.donor) {
+        obj.donor = {
+          organizationName: "Legacy Donor",
+          organizationType: "Organization",
+          location: obj.location,
+          phone: "Not available"
+        };
+      }
+      return obj;
+    });
+
+    res.status(200).json(safeDonations);
+  } catch (error) {
+    console.error("Fetch available donations error:", error);
+    res.status(500).json({
+      message: "Failed to fetch available donations. Please try again later."
+    });
+  }
+});
+
+
+// GET: Fetch all donations (general feed, excludes sensitive donor credentials)
 router.get("/", async (req, res) => {
   try {
     const donations = await Donation.find()
+      .populate("donor", "organizationName organizationType location")
       .sort({ createdAt: -1 });
 
     res.status(200).json(donations);
