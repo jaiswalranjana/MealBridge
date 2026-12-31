@@ -7,6 +7,7 @@ const donationRoutes = require("./routes/donationRoutes");
 const ngoRoutes = require("./routes/ngoRoutes");
 const donorRoutes = require("./routes/donorRoutes");
 const requestRoutes = require("./routes/requestRoutes");
+const { markExpiredDonations } = require("./utils/expiryHelper");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -65,6 +66,19 @@ mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB connected successfully!");
+
+    // Run an initial expiry sweep and repeat every 5 minutes
+    markExpiredDonations().catch((err) =>
+      console.error("Initial expiry sweep error:", err.message)
+    );
+    const expiryTimer = setInterval(() => {
+      markExpiredDonations().catch((err) =>
+        console.error("Scheduled expiry sweep error:", err.message)
+      );
+    }, 5 * 60 * 1000);
+    if (typeof expiryTimer.unref === "function") {
+      expiryTimer.unref();
+    }
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
