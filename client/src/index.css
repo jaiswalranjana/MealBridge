@@ -249,6 +249,28 @@ button {
   margin-bottom: 25px;
 }
 
+.stats-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.clickable-row {
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  border-radius: 8px;
+  padding-inline: 8px;
+  transition: background 0.15s ease;
+}
+
+.clickable-row:hover {
+  background: #f5f9f6;
+}
+
+.recent-donation-icon.alert-icon {
+  background: #fff2db;
+  color: #a45e0f;
+}
+
 .stat-card {
   background: white;
   border: 1px solid #edf0ed;
