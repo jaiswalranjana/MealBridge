@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../api/api";
+import { setAuth } from "../utils/auth";
 import { useNavigate, Link } from "react-router-dom";
 
 function NGOLogin() {
@@ -23,11 +24,7 @@ function NGOLogin() {
     try {
       const response = await api.post("/ngos/login", formData);
 
-      localStorage.setItem("ngoToken", response.data.token);
-      localStorage.setItem(
-        "ngoDetails",
-        JSON.stringify(response.data.ngo)
-      );
+      setAuth("ngo", response.data.token, response.data.ngo);
 
       alert("Login successful!");
       navigate("/donations");

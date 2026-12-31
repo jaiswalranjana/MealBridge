@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import api from "../api/api";
+import { setAuth } from "../utils/auth";
 import { useNavigate, Link } from "react-router-dom";
 
 function DonorLogin() {
@@ -24,12 +25,7 @@ function DonorLogin() {
     try {
       const response = await api.post("/donors/login", formData);
 
-      localStorage.setItem("donorToken", response.data.token);
-
-      localStorage.setItem(
-        "donorDetails",
-        JSON.stringify(response.data.donor)
-      );
+      setAuth("donor", response.data.token, response.data.donor);
 
       alert("Login successful!");
 

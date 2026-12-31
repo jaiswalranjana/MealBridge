@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearAuth, getLoginPath, getToken } from "../utils/auth";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -20,11 +21,11 @@ const getRoleForRequest = (config) => {
     return "ngo";
   }
 
-  if (localStorage.getItem("donorToken")) {
+  if (getToken("donor")) {
     return "donor";
   }
 
-  if (localStorage.getItem("ngoToken")) {
+  if (getToken("ngo")) {
     return "ngo";
   }
 
@@ -36,9 +37,7 @@ api.interceptors.request.use(
     if (!config.headers.Authorization) {
       const role = getRoleForRequest(config);
       if (role) {
-        const token = localStorage.getItem(
-          role === "donor" ? "donorToken" : "ngoToken"
-        );
+        const token = getToken(role);
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -60,14 +59,9 @@ api.interceptors.response.use(
 
     if (status === 401 && !isAuthAttempt && typeof window !== "undefined") {
       const role = getRoleForRequest(error.config);
-      if (role === "donor") {
-        localStorage.removeItem("donorToken");
-        localStorage.removeItem("donorDetails");
-        window.location.assign("/donor-login");
-      } else if (role === "ngo") {
-        localStorage.removeItem("ngoToken");
-        localStorage.removeItem("ngoDetails");
-        window.location.assign("/ngo-login");
+      if (role) {
+        clearAuth(role);
+        window.location.assign(getLoginPath(role));
       }
     }
 

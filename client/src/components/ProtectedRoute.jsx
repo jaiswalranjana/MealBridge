@@ -1,18 +1,9 @@
-
 import { Navigate } from "react-router-dom";
+import { getLoginPath, isAuthenticated } from "../utils/auth";
 
 function ProtectedRoute({ children, role }) {
-  const token = localStorage.getItem(
-    role === "donor" ? "donorToken" : "ngoToken"
-  );
-
-  if (!token) {
-    return (
-      <Navigate
-        to={role === "donor" ? "/donor-login" : "/ngo-login"}
-        replace
-      />
-    );
+  if (!isAuthenticated(role)) {
+    return <Navigate to={getLoginPath(role)} replace />;
   }
 
   return children;
