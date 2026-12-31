@@ -1060,3 +1060,73 @@ a.menu-item {
     width: 100%;
   }
 }
+
+/* 404 Not Found Page */
+
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f9f6;
+  padding: 24px;
+}
+
+.not-found-card {
+  max-width: 460px;
+  width: 100%;
+  background: white;
+  border: 1px solid #e5eee7;
+  border-radius: 16px;
+  padding: 44px 32px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(20, 50, 30, 0.05);
+}
+
+.not-found-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: #eaf5ed;
+  color: #26784b;
+  margin-bottom: 16px;
+}
+
+.not-found-code {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: #183d2b;
+  line-height: 1;
+}
+
+.not-found-card h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  color: #203b2c;
+  margin: 12px 0 8px;
+}
+
+.not-found-card p {
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.not-found-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
