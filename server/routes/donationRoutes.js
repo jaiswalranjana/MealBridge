@@ -19,6 +19,58 @@ const ALLOWED_FOOD_TYPES = [
   "Fruits & Vegetables"
 ];
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const buildFilterQuery = (baseQuery, queryParams) => {
+  const filter = { ...baseQuery };
+
+  if (queryParams.search && String(queryParams.search).trim()) {
+    const safe = escapeRegex(String(queryParams.search).trim());
+    filter.foodName = { $regex: safe, $options: "i" };
+  }
+
+  if (
+    queryParams.foodType &&
+    queryParams.foodType !== "All" &&
+    ALLOWED_FOOD_TYPES.includes(queryParams.foodType)
+  ) {
+    filter.foodType = queryParams.foodType;
+  }
+
+  if (queryParams.location && String(queryParams.location).trim()) {
+    const safeLoc = escapeRegex(String(queryParams.location).trim());
+    filter.location = { $regex: safeLoc, $options: "i" };
+  }
+
+  if (
+    queryParams.status &&
+    queryParams.status !== "All" &&
+    ["Available", "Requested", "Accepted", "Completed", "Expired"].includes(
+      queryParams.status
+    )
+  ) {
+    filter.status = queryParams.status;
+  }
+
+  return filter;
+};
+
+const buildSort = (sortParam, defaultSort = { createdAt: -1 }) => {
+  if (sortParam === "expiry") return { expiryDate: 1 };
+  if (sortParam === "newest") return { createdAt: -1 };
+  if (sortParam === "quantity") return { quantity: -1 };
+  return defaultSort;
+};
+
+const getPagination = (queryParams) => {
+  const page = Math.max(1, Number.parseInt(queryParams.page, 10) || 1);
+  const limit = Math.min(
+    50,
+    Math.max(1, Number.parseInt(queryParams.limit, 10) || 9)
+  );
+  return { page, limit, skip: (page - 1) * limit };
+};
+
 // POST: Create donation (Donor only)
 router.post("/", protect("donor"), async (req, res) => {
   try {
@@ -109,14 +161,40 @@ router.get("/mine", protect("donor"), async (req, res) => {
   try {
     await markExpiredDonations();
 
-    const donations = await Donation.find({ donor: req.user.id })
-      .sort({ createdAt: -1 });
+    const filter = buildFilterQuery({ donor: req.user.id }, req.query);
+    const sort = buildSort(req.query.sort, { createdAt: -1 });
+    const shouldPaginate = req.query.paginate === "true";
+
+    let donations;
+    let total = 0;
+    let pagination = null;
+
+    if (shouldPaginate) {
+      pagination = getPagination(req.query);
+      total = await Donation.countDocuments(filter);
+      donations = await Donation.find(filter)
+        .sort(sort)
+        .skip(pagination.skip)
+        .limit(pagination.limit);
+    } else {
+      donations = await Donation.find(filter).sort(sort);
+    }
 
     const enriched = donations.map((doc) => ({
       ...doc.toObject(),
       expiringSoon:
         ["Available", "Requested"].includes(doc.status) && isExpiringSoon(doc)
     }));
+
+    if (shouldPaginate) {
+      return res.status(200).json({
+        items: enriched,
+        total,
+        page: pagination.page,
+        limit: pagination.limit,
+        totalPages: Math.max(1, Math.ceil(total / pagination.limit))
+      });
+    }
 
     res.status(200).json(enriched);
   } catch (error) {
@@ -134,12 +212,38 @@ router.get("/available", protect("ngo"), async (req, res) => {
     await markExpiredDonations();
 
     const now = new Date();
-    const donations = await Donation.find({
+    const baseFilter = {
       status: { $in: ["Available", "Requested"] },
       expiryDate: { $gt: now }
-    })
-      .populate("donor", "organizationName organizationType location phone")
-      .sort({ expiryDate: 1 });
+    };
+    const filter = buildFilterQuery(baseFilter, req.query);
+    // Keep NGO browse strictly scoped to non-expired open statuses
+    if (req.query.status && ["Available", "Requested"].includes(req.query.status)) {
+      filter.status = req.query.status;
+    } else {
+      filter.status = { $in: ["Available", "Requested"] };
+    }
+
+    const sort = buildSort(req.query.sort, { expiryDate: 1 });
+    const shouldPaginate = req.query.paginate === "true";
+
+    let donations;
+    let total = 0;
+    let pagination = null;
+
+    if (shouldPaginate) {
+      pagination = getPagination(req.query);
+      total = await Donation.countDocuments(filter);
+      donations = await Donation.find(filter)
+        .populate("donor", "organizationName organizationType location phone")
+        .sort(sort)
+        .skip(pagination.skip)
+        .limit(pagination.limit);
+    } else {
+      donations = await Donation.find(filter)
+        .populate("donor", "organizationName organizationType location phone")
+        .sort(sort);
+    }
 
     const donationIds = donations.map((d) => d._id);
     const myRequests = await DonationRequest.find({
@@ -161,6 +265,8 @@ router.get("/available", protect("ngo"), async (req, res) => {
           location: obj.location,
           phone: "Not available"
         };
+      } else {
+        delete obj.donor.phone;
       }
       const myReq = myRequestMap.get(String(obj._id));
       obj.myRequestStatus = myReq ? myReq.status : null;
@@ -168,6 +274,16 @@ router.get("/available", protect("ngo"), async (req, res) => {
       obj.expiringSoon = isExpiringSoon(doc);
       return obj;
     });
+
+    if (shouldPaginate) {
+      return res.status(200).json({
+        items: safeDonations,
+        total,
+        page: pagination.page,
+        limit: pagination.limit,
+        totalPages: Math.max(1, Math.ceil(total / pagination.limit))
+      });
+    }
 
     res.status(200).json(safeDonations);
   } catch (error) {
