@@ -5,6 +5,11 @@ const router = express.Router();
 const Donation = require("../models/Donation");
 const DonationRequest = require("../models/DonationRequest");
 const protect = require("../middleware/authMiddleware");
+const {
+  isExpired,
+  isExpiringSoon,
+  markExpiredDonations
+} = require("../utils/expiryHelper");
 
 const ALLOWED_FOOD_TYPES = [
   "Cooked Food",
@@ -102,10 +107,18 @@ router.post("/", protect("donor"), async (req, res) => {
 // GET: Fetch donations created by the logged-in donor
 router.get("/mine", protect("donor"), async (req, res) => {
   try {
+    await markExpiredDonations();
+
     const donations = await Donation.find({ donor: req.user.id })
       .sort({ createdAt: -1 });
 
-    res.status(200).json(donations);
+    const enriched = donations.map((doc) => ({
+      ...doc.toObject(),
+      expiringSoon:
+        ["Available", "Requested"].includes(doc.status) && isExpiringSoon(doc)
+    }));
+
+    res.status(200).json(enriched);
   } catch (error) {
     console.error("Fetch donor donations error:", error);
     res.status(500).json({
@@ -118,6 +131,8 @@ router.get("/mine", protect("donor"), async (req, res) => {
 // GET: Fetch available non-expired donations for NGOs
 router.get("/available", protect("ngo"), async (req, res) => {
   try {
+    await markExpiredDonations();
+
     const now = new Date();
     const donations = await Donation.find({
       status: { $in: ["Available", "Requested"] },
@@ -150,6 +165,7 @@ router.get("/available", protect("ngo"), async (req, res) => {
       const myReq = myRequestMap.get(String(obj._id));
       obj.myRequestStatus = myReq ? myReq.status : null;
       obj.myRequestId = myReq ? myReq.id : null;
+      obj.expiringSoon = isExpiringSoon(doc);
       return obj;
     });
 
@@ -166,6 +182,8 @@ router.get("/available", protect("ngo"), async (req, res) => {
 // GET: Fetch all donations (general feed, excludes sensitive donor credentials)
 router.get("/", async (req, res) => {
   try {
+    await markExpiredDonations();
+
     const donations = await Donation.find()
       .populate("donor", "organizationName organizationType location")
       .sort({ createdAt: -1 });
@@ -258,20 +276,32 @@ router.patch("/:id/status", protect("donor"), async (req, res) => {
       });
     }
 
-    const updatedDonation = await Donation.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        donor: req.user.id
-      },
-      { status },
-      { returnDocument: "after", runValidators: true }
-    );
+    const existing = await Donation.findOne({
+      _id: req.params.id,
+      donor: req.user.id
+    });
 
-    if (!updatedDonation) {
+    if (!existing) {
       return res.status(404).json({
         message: "Donation not found or you are not the owner."
       });
     }
+
+    if (
+      (existing.status === "Expired" || isExpired(existing)) &&
+      status !== "Expired"
+    ) {
+      if (existing.status !== "Expired") {
+        existing.status = "Expired";
+        await existing.save();
+      }
+      return res.status(400).json({
+        message: "Expired donations cannot be reopened or updated."
+      });
+    }
+
+    existing.status = status;
+    const updatedDonation = await existing.save();
 
     res.status(200).json({
       message: "Donation status updated successfully!",

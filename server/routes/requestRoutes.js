@@ -5,6 +5,7 @@ const router = express.Router();
 const Donation = require("../models/Donation");
 const DonationRequest = require("../models/DonationRequest");
 const protect = require("../middleware/authMiddleware");
+const { isExpired, markExpiredDonations } = require("../utils/expiryHelper");
 
 // POST: NGO creates a request for an available donation
 router.post("/", protect("ngo"), async (req, res) => {
@@ -30,11 +31,8 @@ router.post("/", protect("ngo"), async (req, res) => {
       });
     }
 
-    if (donation.expiryDate && new Date(donation.expiryDate).getTime() <= Date.now()) {
-      if (["Available", "Requested"].includes(donation.status)) {
-        donation.status = "Expired";
-        await donation.save();
-      }
+    if (isExpired(donation)) {
+      await markExpiredDonations();
       return res.status(400).json({
         message: "This donation has expired and can no longer be requested."
       });
