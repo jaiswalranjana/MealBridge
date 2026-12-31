@@ -23,8 +23,26 @@ if (missingEnvVars.length > 0) {
   process.exit(1);
 }
 
-// Middleware
-app.use(cors());
+// CORS configuration (supports comma-separated CLIENT_URL origins)
+const allowedOrigins = (
+  process.env.CLIENT_URL || "http://localhost:5173,http://127.0.0.1:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow server-to-server requests, curl, and Postman (no Origin header)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+    credentials: true
+  })
+);
 app.use(express.json());
 
 // API Routes
