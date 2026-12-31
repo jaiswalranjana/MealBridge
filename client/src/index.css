@@ -1334,3 +1334,43 @@ a.menu-item {
   align-items: center;
   gap: 7px;
 }
+
+.ngo-info-box {
+  background: #f6faf7;
+  border: 1px solid #e4efe7;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.ngo-info-box .donation-detail {
+  margin: 6px 0;
+}
+
+.request-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.accept-btn,
+.reject-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reject-btn {
+  background: #fff1ef;
+  color: #c84a3d;
+}
+
+.reject-btn:hover {
+  background: #ffe2de;
+}

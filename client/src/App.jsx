@@ -6,6 +6,7 @@ import NGOAvailableDonations from "./pages/NGOAvailableDonations";
 import NGORequests from "./pages/NGORequests";
 import AddDonation from "./pages/AddDonation";
 import Donations from "./pages/Donations";
+import DonorRequests from "./pages/DonorRequests";
 import NGORegister from "./pages/NGORegister";
 import NGOLogin from "./pages/NGOLogin";
 import DonorRegister from "./pages/DonorRegister";
@@ -93,11 +94,7 @@ function App() {
           path="/donor/requests"
           element={
             <ProtectedRoute role="donor">
-              <SectionPlaceholder
-                role="donor"
-                title="NGO Requests"
-                description="Incoming NGO food requests will be managed here."
-              />
+              <DonorRequests />
             </ProtectedRoute>
           }
         />
