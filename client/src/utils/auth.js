@@ -36,6 +36,13 @@ export const setAuth = (role, token, user) => {
   localStorage.setItem(keys.details, JSON.stringify(user));
 };
 
+export const updateStoredUser = (role, user) => {
+  const keys = AUTH_KEYS[role];
+  if (!keys) return;
+
+  localStorage.setItem(keys.details, JSON.stringify(user));
+};
+
 export const clearAuth = (role) => {
   const keys = AUTH_KEYS[role];
   if (!keys) return;
