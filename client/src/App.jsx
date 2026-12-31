@@ -7,7 +7,7 @@ import NGORegister from "./pages/NGORegister";
 import NGOLogin from "./pages/NGOLogin";
 import DonorRegister from "./pages/DonorRegister";
 import DonorLogin from "./pages/DonorLogin";
-
+import ProtectedRoute from "./components/ProtectedRoute";
 function App() {
   return (
     <BrowserRouter>
@@ -19,12 +19,33 @@ function App() {
         <Route path="/donor-register" element={<DonorRegister />} />
         <Route path="/donor-login" element={<DonorLogin />} />
 
-        {/* Donor Dashboard */}
-        <Route path="/donor/dashboard" element={<Dashboard />} />
+        {/* Protected Donor Pages */}
+        <Route
+          path="/donor/dashboard"
+          element={
+            <ProtectedRoute role="donor">
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Donation Pages */}
-        <Route path="/add-donation" element={<AddDonation />} />
-        <Route path="/donations" element={<Donations />} />
+        <Route
+          path="/add-donation"
+          element={
+            <ProtectedRoute role="donor">
+              <AddDonation />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/donations"
+          element={
+            <ProtectedRoute role="donor">
+              <Donations />
+            </ProtectedRoute>
+          }
+        />
 
         {/* NGO Authentication */}
         <Route path="/ngo-register" element={<NGORegister />} />
