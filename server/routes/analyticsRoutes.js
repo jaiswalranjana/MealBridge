@@ -97,4 +97,74 @@ router.get("/donor-dashboard", protect("donor"), async (req, res) => {
   }
 });
 
+// GET: NGO dashboard summary stats, available listings, and recent requests
+router.get("/ngo-dashboard", protect("ngo"), async (req, res) => {
+  try {
+    await markExpiredDonations();
+
+    const ngoId = req.user.id;
+    const now = new Date();
+    const soonThreshold = new Date(
+      now.getTime() + DEFAULT_EXPIRING_SOON_HOURS * 60 * 60 * 1000
+    );
+
+    const [
+      availableCount,
+      availableServingsAgg,
+      requestedCount,
+      acceptedCount,
+      completedCount,
+      expiringSoonDonations,
+      recentRequests
+    ] = await Promise.all([
+      Donation.countDocuments({
+        status: { $in: ["Available", "Requested"] },
+        expiryDate: { $gt: now }
+      }),
+      Donation.aggregate([
+        {
+          $match: {
+            status: { $in: ["Available", "Requested"] },
+            expiryDate: { $gt: now }
+          }
+        },
+        { $group: { _id: null, servings: { $sum: "$quantity" } } }
+      ]),
+      DonationRequest.countDocuments({ ngo: ngoId, status: "Pending" }),
+      DonationRequest.countDocuments({ ngo: ngoId, status: "Accepted" }),
+      DonationRequest.countDocuments({ ngo: ngoId, status: "Completed" }),
+      Donation.find({
+        status: { $in: ["Available", "Requested"] },
+        expiryDate: { $gt: now, $lte: soonThreshold }
+      })
+        .sort({ expiryDate: 1 })
+        .limit(5)
+        .select("foodName quantity location status expiryDate"),
+      DonationRequest.find({ ngo: ngoId })
+        .populate("donation", "foodName quantity location expiryDate status")
+        .populate("donor", "organizationName")
+        .sort({ updatedAt: -1 })
+        .limit(5)
+    ]);
+
+    res.status(200).json({
+      stats: {
+        availableDonations: availableCount,
+        availableServings: availableServingsAgg[0]?.servings || 0,
+        pendingRequests: requestedCount,
+        acceptedRequests: acceptedCount,
+        completedCollections: completedCount,
+        expiringSoonCount: expiringSoonDonations.length
+      },
+      expiringSoonDonations,
+      recentRequests
+    });
+  } catch (error) {
+    console.error("NGO dashboard stats error:", error);
+    res.status(500).json({
+      message: "Failed to load NGO dashboard statistics."
+    });
+  }
+});
+
 module.exports = router;
