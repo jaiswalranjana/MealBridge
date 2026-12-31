@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const router = express.Router();
 
 const Donation = require("../models/Donation");
+const DonationRequest = require("../models/DonationRequest");
 const protect = require("../middleware/authMiddleware");
 
 const ALLOWED_FOOD_TYPES = [
@@ -119,11 +120,22 @@ router.get("/available", protect("ngo"), async (req, res) => {
   try {
     const now = new Date();
     const donations = await Donation.find({
-      status: "Available",
+      status: { $in: ["Available", "Requested"] },
       expiryDate: { $gt: now }
     })
       .populate("donor", "organizationName organizationType location phone")
       .sort({ expiryDate: 1 });
+
+    const donationIds = donations.map((d) => d._id);
+    const myRequests = await DonationRequest.find({
+      ngo: req.user.id,
+      donation: { $in: donationIds },
+      status: { $in: ["Pending", "Accepted"] }
+    }).select("donation status _id");
+
+    const myRequestMap = new Map(
+      myRequests.map((r) => [String(r.donation), { id: r._id, status: r.status }])
+    );
 
     const safeDonations = donations.map((doc) => {
       const obj = doc.toObject();
@@ -135,6 +147,9 @@ router.get("/available", protect("ngo"), async (req, res) => {
           phone: "Not available"
         };
       }
+      const myReq = myRequestMap.get(String(obj._id));
+      obj.myRequestStatus = myReq ? myReq.status : null;
+      obj.myRequestId = myReq ? myReq.id : null;
       return obj;
     });
 

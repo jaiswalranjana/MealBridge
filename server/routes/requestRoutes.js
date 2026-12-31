@@ -30,6 +30,34 @@ router.post("/", protect("ngo"), async (req, res) => {
       });
     }
 
+    if (donation.expiryDate && new Date(donation.expiryDate).getTime() <= Date.now()) {
+      if (["Available", "Requested"].includes(donation.status)) {
+        donation.status = "Expired";
+        await donation.save();
+      }
+      return res.status(400).json({
+        message: "This donation has expired and can no longer be requested."
+      });
+    }
+
+    if (!["Available", "Requested"].includes(donation.status)) {
+      return res.status(409).json({
+        message: `This donation is already ${donation.status.toLowerCase()} and cannot be requested.`
+      });
+    }
+
+    const existingActiveRequest = await DonationRequest.findOne({
+      donation: donation._id,
+      ngo: req.user.id,
+      status: { $in: ["Pending", "Accepted"] }
+    });
+
+    if (existingActiveRequest) {
+      return res.status(409).json({
+        message: "You already have an active request for this donation."
+      });
+    }
+
     let parsedPickupTime = null;
     if (pickupTime) {
       parsedPickupTime = new Date(pickupTime);
@@ -41,6 +69,11 @@ router.post("/", protect("ngo"), async (req, res) => {
       if (parsedPickupTime.getTime() < Date.now()) {
         return res.status(400).json({
           message: "Preferred pickup time cannot be in the past."
+        });
+      }
+      if (parsedPickupTime.getTime() > new Date(donation.expiryDate).getTime()) {
+        return res.status(400).json({
+          message: "Preferred pickup time must be before the donation expiry deadline."
         });
       }
     }
@@ -56,10 +89,10 @@ router.post("/", protect("ngo"), async (req, res) => {
       status: "Pending"
     });
 
-    if (donation.status === "Available") {
-      donation.status = "Requested";
-      await donation.save();
-    }
+    await Donation.findOneAndUpdate(
+      { _id: donation._id, status: "Available" },
+      { status: "Requested" }
+    );
 
     const populated = await DonationRequest.findById(requestDoc._id)
       .populate("donation", "foodName foodType quantity location expiryDate status")
@@ -70,6 +103,11 @@ router.post("/", protect("ngo"), async (req, res) => {
       request: populated
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "You already have an active request for this donation."
+      });
+    }
     console.error("Create request error:", error);
     res.status(500).json({
       message: "Failed to create request. Please try again later."
