@@ -4,6 +4,7 @@ const router = express.Router();
 const NGO = require("../models/NGO");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const protect = require("../middleware/authMiddleware");
 
 // POST: Register a new NGO
 router.post("/register", async (req, res) => {
@@ -123,6 +124,77 @@ router.post("/login", async (req, res) => {
     console.error("NGO login error:", error);
     res.status(500).json({
       message: "NGO login failed. Please try again later."
+    });
+  }
+});
+
+// GET: Current NGO profile
+router.get("/me", protect("ngo"), async (req, res) => {
+  try {
+    const ngo = await NGO.findById(req.user.id).select("-password");
+    if (!ngo) {
+      return res.status(404).json({
+        message: "NGO account not found."
+      });
+    }
+
+    res.status(200).json({
+      id: ngo._id,
+      ngoName: ngo.ngoName,
+      email: ngo.email,
+      phone: ngo.phone,
+      location: ngo.location,
+      createdAt: ngo.createdAt
+    });
+  } catch (error) {
+    console.error("Fetch NGO profile error:", error);
+    res.status(500).json({
+      message: "Failed to load NGO profile."
+    });
+  }
+});
+
+// PATCH: Update current NGO profile
+router.patch("/me", protect("ngo"), async (req, res) => {
+  try {
+    const { ngoName, phone, location } = req.body;
+
+    if (!ngoName || !phone || !location) {
+      return res.status(400).json({
+        message: "NGO name, phone, and location are required."
+      });
+    }
+
+    const updated = await NGO.findByIdAndUpdate(
+      req.user.id,
+      {
+        ngoName: String(ngoName).trim(),
+        phone: String(phone).trim(),
+        location: String(location).trim()
+      },
+      { returnDocument: "after", runValidators: true }
+    ).select("-password");
+
+    if (!updated) {
+      return res.status(404).json({
+        message: "NGO account not found."
+      });
+    }
+
+    res.status(200).json({
+      message: "Profile updated successfully!",
+      ngo: {
+        id: updated._id,
+        ngoName: updated.ngoName,
+        email: updated.email,
+        phone: updated.phone,
+        location: updated.location
+      }
+    });
+  } catch (error) {
+    console.error("Update NGO profile error:", error);
+    res.status(500).json({
+      message: "Failed to update NGO profile."
     });
   }
 });

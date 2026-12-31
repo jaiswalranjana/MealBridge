@@ -4,6 +4,9 @@ const router = express.Router();
 const Donor = require("../models/Donor");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const protect = require("../middleware/authMiddleware");
+
+const ALLOWED_ORG_TYPES = ["College", "Restaurant", "Event Organizer"];
 
 // POST: Register Donor
 router.post("/register", async (req, res) => {
@@ -144,5 +147,85 @@ router.post("/login", async (req, res) => {
   }
 });
 
+
+// GET: Current donor profile
+router.get("/me", protect("donor"), async (req, res) => {
+  try {
+    const donor = await Donor.findById(req.user.id).select("-password");
+    if (!donor) {
+      return res.status(404).json({
+        message: "Donor account not found."
+      });
+    }
+
+    res.status(200).json({
+      id: donor._id,
+      organizationName: donor.organizationName,
+      organizationType: donor.organizationType,
+      email: donor.email,
+      phone: donor.phone,
+      location: donor.location,
+      createdAt: donor.createdAt
+    });
+  } catch (error) {
+    console.error("Fetch donor profile error:", error);
+    res.status(500).json({
+      message: "Failed to load donor profile."
+    });
+  }
+});
+
+// PATCH: Update current donor profile
+router.patch("/me", protect("donor"), async (req, res) => {
+  try {
+    const { organizationName, organizationType, phone, location } = req.body;
+
+    if (!organizationName || !organizationType || !phone || !location) {
+      return res.status(400).json({
+        message: "Organization name, type, phone, and location are required."
+      });
+    }
+
+    if (!ALLOWED_ORG_TYPES.includes(organizationType)) {
+      return res.status(400).json({
+        message: "Please select a valid organization type."
+      });
+    }
+
+    const updated = await Donor.findByIdAndUpdate(
+      req.user.id,
+      {
+        organizationName: String(organizationName).trim(),
+        organizationType,
+        phone: String(phone).trim(),
+        location: String(location).trim()
+      },
+      { returnDocument: "after", runValidators: true }
+    ).select("-password");
+
+    if (!updated) {
+      return res.status(404).json({
+        message: "Donor account not found."
+      });
+    }
+
+    res.status(200).json({
+      message: "Profile updated successfully!",
+      donor: {
+        id: updated._id,
+        organizationName: updated.organizationName,
+        organizationType: updated.organizationType,
+        email: updated.email,
+        phone: updated.phone,
+        location: updated.location
+      }
+    });
+  } catch (error) {
+    console.error("Update donor profile error:", error);
+    res.status(500).json({
+      message: "Failed to update donor profile."
+    });
+  }
+});
 
 module.exports = router;
