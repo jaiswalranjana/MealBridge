@@ -978,6 +978,17 @@ a.menu-item {
   background: #1d4c34;
 }
 
+.auth-card .feedback-close {
+  width: auto;
+  padding: 2px;
+  background: transparent;
+  color: inherit;
+}
+
+.auth-card .feedback-close:hover {
+  background: transparent;
+}
+
 .auth-card a {
   color: #286044;
   font-weight: 600;
