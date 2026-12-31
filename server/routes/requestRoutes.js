@@ -186,4 +186,169 @@ router.patch("/:id/cancel", protect("ngo"), async (req, res) => {
   }
 });
 
+// GET: Donor views all requests received for their donations
+router.get("/received", protect("donor"), async (req, res) => {
+  try {
+    const requests = await DonationRequest.find({ donor: req.user.id })
+      .populate("donation", "foodName foodType quantity location expiryDate status")
+      .populate("ngo", "ngoName email phone location")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(requests);
+  } catch (error) {
+    console.error("Fetch received requests error:", error);
+    res.status(500).json({
+      message: "Failed to fetch incoming requests. Please try again later."
+    });
+  }
+});
+
+// PATCH: Donor accepts a pending request (atomically claims the donation)
+router.patch("/:id/accept", protect("donor"), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid request ID."
+      });
+    }
+
+    const requestDoc = await DonationRequest.findOne({
+      _id: req.params.id,
+      donor: req.user.id
+    });
+
+    if (!requestDoc) {
+      return res.status(404).json({
+        message: "Request not found or you are not authorized."
+      });
+    }
+
+    if (requestDoc.status !== "Pending") {
+      return res.status(400).json({
+        message: `Cannot accept a request that is already ${requestDoc.status.toLowerCase()}.`
+      });
+    }
+
+    const claimedDonation = await Donation.findOneAndUpdate(
+      {
+        _id: requestDoc.donation,
+        donor: req.user.id,
+        status: { $in: ["Available", "Requested"] },
+        expiryDate: { $gt: new Date() }
+      },
+      {
+        status: "Accepted",
+        acceptedBy: requestDoc.ngo
+      },
+      { returnDocument: "after" }
+    );
+
+    if (!claimedDonation) {
+      return res.status(409).json({
+        message: "This donation is already accepted, completed, or expired."
+      });
+    }
+
+    const donorNote = req.body?.donorNote
+      ? String(req.body.donorNote).trim().slice(0, 500)
+      : "";
+
+    requestDoc.status = "Accepted";
+    requestDoc.donorNote = donorNote;
+    requestDoc.respondedAt = new Date();
+    await requestDoc.save();
+
+    // Auto-reject any other pending requests for this donation to avoid conflicts
+    await DonationRequest.updateMany(
+      {
+        donation: requestDoc.donation,
+        _id: { $ne: requestDoc._id },
+        status: "Pending"
+      },
+      {
+        status: "Rejected",
+        donorNote: "Another NGO request was accepted for this donation.",
+        respondedAt: new Date()
+      }
+    );
+
+    const populated = await DonationRequest.findById(requestDoc._id)
+      .populate("donation", "foodName foodType quantity location expiryDate status")
+      .populate("ngo", "ngoName email phone location");
+
+    res.status(200).json({
+      message: "Request accepted! Other pending requests were automatically closed.",
+      request: populated
+    });
+  } catch (error) {
+    console.error("Accept request error:", error);
+    res.status(500).json({
+      message: "Failed to accept request. Please try again later."
+    });
+  }
+});
+
+// PATCH: Donor rejects a pending request
+router.patch("/:id/reject", protect("donor"), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid request ID."
+      });
+    }
+
+    const requestDoc = await DonationRequest.findOne({
+      _id: req.params.id,
+      donor: req.user.id
+    });
+
+    if (!requestDoc) {
+      return res.status(404).json({
+        message: "Request not found or you are not authorized."
+      });
+    }
+
+    if (requestDoc.status !== "Pending") {
+      return res.status(400).json({
+        message: `Cannot reject a request that is already ${requestDoc.status.toLowerCase()}.`
+      });
+    }
+
+    const donorNote = req.body?.donorNote
+      ? String(req.body.donorNote).trim().slice(0, 500)
+      : "";
+
+    requestDoc.status = "Rejected";
+    requestDoc.donorNote = donorNote;
+    requestDoc.respondedAt = new Date();
+    await requestDoc.save();
+
+    const remainingPending = await DonationRequest.countDocuments({
+      donation: requestDoc.donation,
+      status: "Pending"
+    });
+
+    if (remainingPending === 0) {
+      await Donation.findOneAndUpdate(
+        { _id: requestDoc.donation, status: "Requested" },
+        { status: "Available" }
+      );
+    }
+
+    const populated = await DonationRequest.findById(requestDoc._id)
+      .populate("donation", "foodName foodType quantity location expiryDate status")
+      .populate("ngo", "ngoName email phone location");
+
+    res.status(200).json({
+      message: "Request rejected.",
+      request: populated
+    });
+  } catch (error) {
+    console.error("Reject request error:", error);
+    res.status(500).json({
+      message: "Failed to reject request. Please try again later."
+    });
+  }
+});
+
 module.exports = router;
