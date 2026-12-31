@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import NGODashboard from "./pages/NGODashboard";
 import NGOAvailableDonations from "./pages/NGOAvailableDonations";
+import NGORequests from "./pages/NGORequests";
 import AddDonation from "./pages/AddDonation";
 import Donations from "./pages/Donations";
 import NGORegister from "./pages/NGORegister";
@@ -128,11 +129,7 @@ function App() {
           path="/ngo/requests"
           element={
             <ProtectedRoute role="ngo">
-              <SectionPlaceholder
-                role="ngo"
-                title="My Requests"
-                description="Track your pending, accepted, and completed requests."
-              />
+              <NGORequests />
             </ProtectedRoute>
           }
         />

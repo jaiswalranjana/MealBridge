@@ -11,6 +11,7 @@ import {
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import FeedbackBanner from "../components/FeedbackBanner";
+import RequestModal from "../components/RequestModal";
 import api from "../api/api";
 
 function NGOAvailableDonations() {
@@ -18,6 +19,7 @@ function NGOAvailableDonations() {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
   const [requestingId, setRequestingId] = useState(null);
+  const [selectedDonation, setSelectedDonation] = useState(null);
 
   const fetchAvailable = async () => {
     setLoading(true);
@@ -72,13 +74,13 @@ function NGOAvailableDonations() {
     };
   }, []);
 
-  const handleQuickRequest = async (donationId) => {
+  const handleRequestSubmit = async ({ donationId, message, pickupTime }) => {
     setRequestingId(donationId);
     setFeedback(null);
     try {
       const response = await api.post(
         "/requests",
-        { donationId },
+        { donationId, message, pickupTime },
         { authRole: "ngo" }
       );
       setDonations((prev) =>
@@ -93,6 +95,7 @@ function NGOAvailableDonations() {
             : item
         )
       );
+      setSelectedDonation(null);
       setFeedback({
         type: "success",
         message: "Request sent to the donor! Track it in My Requests."
@@ -211,12 +214,10 @@ function NGOAvailableDonations() {
                         type="button"
                         className="primary-btn request-btn"
                         disabled={requestingId === donation._id}
-                        onClick={() => handleQuickRequest(donation._id)}
+                        onClick={() => setSelectedDonation(donation)}
                       >
                         <Send size={15} />
-                        {requestingId === donation._id
-                          ? "Sending..."
-                          : "Request Donation"}
+                        Request Donation
                       </button>
                     )}
                   </div>
@@ -226,6 +227,13 @@ function NGOAvailableDonations() {
           )}
         </section>
       </main>
+
+      <RequestModal
+        donation={selectedDonation}
+        submitting={Boolean(requestingId)}
+        onClose={() => setSelectedDonation(null)}
+        onSubmit={handleRequestSubmit}
+      />
     </div>
   );
 }
