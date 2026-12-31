@@ -180,6 +180,59 @@ router.get("/", async (req, res) => {
 });
 
 
+// PATCH: Mark an accepted donation as completed (Only donation owner)
+router.patch("/:id/complete", protect("donor"), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid donation ID."
+      });
+    }
+
+    const completedAt = new Date();
+    const updatedDonation = await Donation.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        donor: req.user.id,
+        status: "Accepted"
+      },
+      {
+        status: "Completed",
+        completedAt
+      },
+      { returnDocument: "after", runValidators: true }
+    );
+
+    if (!updatedDonation) {
+      return res.status(404).json({
+        message: "Accepted donation not found or you are not the owner."
+      });
+    }
+
+    await DonationRequest.updateMany(
+      {
+        donation: updatedDonation._id,
+        status: "Accepted"
+      },
+      {
+        status: "Completed",
+        completedAt
+      }
+    );
+
+    res.status(200).json({
+      message: "Donation marked as collected/completed!",
+      donation: updatedDonation
+    });
+  } catch (error) {
+    console.error("Complete donation error:", error);
+    res.status(500).json({
+      message: "Failed to complete donation. Please try again later."
+    });
+  }
+});
+
+
 // PATCH: Update status (Only donation owner)
 router.patch("/:id/status", protect("donor"), async (req, res) => {
   try {
