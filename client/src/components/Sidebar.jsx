@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -7,7 +8,9 @@ import {
   ChartNoAxesCombined,
   UserCircle,
   Leaf,
-  LogOut
+  LogOut,
+  Menu,
+  X
 } from "lucide-react";
 import { clearAuth, getLoginPath } from "../utils/auth";
 
@@ -30,67 +33,92 @@ const ngoMenuItems = [
 
 function Sidebar({ role = "donor" }) {
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuItems = role === "ngo" ? ngoMenuItems : donorMenuItems;
 
   const handleLogout = () => {
+    setMobileOpen(false);
     clearAuth(role);
     navigate(getLoginPath(role), { replace: true });
   };
 
   return (
-    <aside className="sidebar">
-      <div
-        className="brand"
-        onClick={() =>
-          navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard")
-        }
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard");
-          }
-        }}
-        style={{ cursor: "pointer" }}
+    <>
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={mobileOpen}
+        onClick={() => setMobileOpen((prev) => !prev)}
       >
-        <div className="brand-icon">
-          <Leaf size={23} />
+        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
+
+      {mobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}>
+        <div
+          className="brand"
+          onClick={() => {
+            setMobileOpen(false);
+            navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard");
+          }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              setMobileOpen(false);
+              navigate(role === "ngo" ? "/ngo/dashboard" : "/donor/dashboard");
+            }
+          }}
+          style={{ cursor: "pointer" }}
+        >
+          <div className="brand-icon">
+            <Leaf size={23} />
+          </div>
+          <div>
+            <h2>MealBridge</h2>
+            <span>{role === "ngo" ? "NGO Portal" : "Donor Portal"}</span>
+          </div>
         </div>
-        <div>
-          <h2>MealBridge</h2>
-          <span>{role === "ngo" ? "NGO Portal" : "Donor Portal"}</span>
+
+        <p className="menu-label">MAIN MENU</p>
+
+        <nav className="sidebar-menu">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `menu-item ${isActive ? "active" : ""}`
+                }
+                key={item.name}
+              >
+                <Icon size={19} />
+                <span>{item.name}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <button className="menu-item" type="button" onClick={handleLogout}>
+            <LogOut size={19} />
+            <span>Logout</span>
+          </button>
+          <p>© 2026 MealBridge</p>
         </div>
-      </div>
-
-      <p className="menu-label">MAIN MENU</p>
-
-      <nav className="sidebar-menu">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <NavLink
-              to={item.path}
-              className={({ isActive }) =>
-                `menu-item ${isActive ? "active" : ""}`
-              }
-              key={item.name}
-            >
-              <Icon size={19} />
-              <span>{item.name}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
-
-      <div className="sidebar-bottom">
-        <button className="menu-item" type="button" onClick={handleLogout}>
-          <LogOut size={19} />
-          <span>Logout</span>
-        </button>
-        <p>© 2026 MealBridge</p>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }
 

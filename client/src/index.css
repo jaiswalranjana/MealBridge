@@ -372,40 +372,70 @@ button {
 
 /* Responsive */
 
+.mobile-menu-toggle {
+  display: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 1100px) {
-  .stats-grid {
+  .stats-grid,
+  .stats-grid-3 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 750px) {
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 18px;
+    left: 14px;
+    z-index: 1200;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #123b2b;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 32, 22, 0.45);
+    z-index: 1090;
+  }
+
   .sidebar {
-    width: 70px;
-    padding: 20px 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    z-index: 1100;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.16);
   }
 
-  .brand {
-    padding: 0;
-    justify-content: center;
-  }
-
-  .brand > div:last-child,
-  .menu-label,
-  .menu-item span,
-  .sidebar-bottom p {
-    display: none;
-  }
-
-  .menu-item {
-    justify-content: center;
+  .sidebar.mobile-open {
+    transform: translateX(0);
   }
 
   .navbar {
-    padding: 15px;
+    padding: 15px 15px 15px 64px;
+    height: auto;
+    min-height: 74px;
   }
 
   .navbar-actions {
-    gap: 12px;
+    gap: 10px;
   }
 
   .search-box,
@@ -419,6 +449,20 @@ button {
 
   .dashboard-panels {
     grid-template-columns: 1fr;
+  }
+
+  .page-heading,
+  .donations-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .bar-chart-grid {
+    gap: 6px;
+  }
+
+  .bar-track {
+    width: 11px;
   }
 }
 
