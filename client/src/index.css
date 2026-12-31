@@ -849,18 +849,74 @@ a.menu-item {
   margin-bottom: 22px;
 }
 
-.auth-card input {
+.auth-card input,
+.auth-card select {
   width: 100%;
   padding: 13px;
   margin-bottom: 15px;
   border: 1px solid #dce7df;
   border-radius: 8px;
   outline: none;
+  font-family: inherit;
   font-size: 14px;
+  color: #203b2c;
+  background: white;
 }
 
-.auth-card input:focus {
+.auth-card input:focus,
+.auth-card select:focus {
   border-color: #286044;
+  box-shadow: 0 0 0 3px rgba(40, 96, 68, 0.08);
+}
+
+.auth-card button:disabled,
+.primary-btn:disabled,
+.delete-btn:disabled,
+.reject-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-link-btn {
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.profile-link-btn:hover {
+  background: #f3f7f4;
+}
+
+.readonly-input {
+  background: #f3f6f4 !important;
+  color: #6b7c71 !important;
+  cursor: not-allowed;
+}
+
+.status-update {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status-update label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5c7163;
+}
+
+.status-update select {
+  width: 100%;
+  border: 1px solid #dce7df;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 12px;
+  background: white;
+  color: #243b2e;
 }
 
 .auth-card button {
