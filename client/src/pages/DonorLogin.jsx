@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
 
 function DonorLogin() {
@@ -22,10 +22,7 @@ function DonorLogin() {
     e.preventDefault();
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/donors/login",
-        formData
-      );
+      const response = await api.post("/donors/login", formData);
 
       localStorage.setItem("donorToken", response.data.token);
 

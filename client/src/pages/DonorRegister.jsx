@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
 
 function DonorRegister() {
@@ -26,10 +26,7 @@ function DonorRegister() {
     e.preventDefault();
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/donors/register",
-        formData
-      );
+      await api.post("/donors/register", formData);
 
       alert("Donor registered successfully!");
       navigate("/donor-login");

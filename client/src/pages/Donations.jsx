@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 import {
   Package,
   MapPin,
@@ -13,14 +13,10 @@ function Donations() {
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const token = localStorage.getItem("donorToken");
-
   const fetchDonations = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/donations"
-      );
+      const response = await api.get("/donations");
 
       setDonations(response.data);
     } catch (error) {
@@ -36,9 +32,7 @@ function Donations() {
 
     const loadDonations = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/donations"
-        );
+        const response = await api.get("/donations");
 
         if (!ignore) {
           setDonations(response.data);
@@ -70,14 +64,7 @@ function Donations() {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(
-        `http://localhost:5000/api/donations/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      await api.delete(`/donations/${id}`, { authRole: "donor" });
 
       setDonations((prev) =>
         prev.filter((donation) => donation._id !== id)
@@ -94,14 +81,10 @@ function Donations() {
 
   const handleStatusUpdate = async (id, newStatus) => {
     try {
-      const response = await axios.patch(
-        `http://localhost:5000/api/donations/${id}/status`,
+      const response = await api.patch(
+        `/donations/${id}/status`,
         { status: newStatus },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
+        { authRole: "donor" }
       );
 
       setDonations((prev) =>

@@ -12,7 +12,7 @@ import Navbar from "../components/Navbar";
 import StatCard from "../components/StatCard";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -21,9 +21,7 @@ function Dashboard() {
 useEffect(() => {
   const fetchDonations = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/donations"
-      );
+      const response = await api.get("/donations");
 
       setDonations(response.data);
     } catch (error) {

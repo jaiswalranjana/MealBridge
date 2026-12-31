@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
 
 function NGORegister() {
@@ -24,10 +24,7 @@ function NGORegister() {
     e.preventDefault();
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/ngos/register",
-        formData
-      );
+      await api.post("/ngos/register", formData);
 
       alert("NGO registered successfully!");
       navigate("/ngo-login");
