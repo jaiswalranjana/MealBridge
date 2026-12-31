@@ -1,30 +1,36 @@
+import { UserCircle } from "lucide-react";
+import { getUser } from "../utils/auth";
 
-import { Bell, Search, UserCircle } from "lucide-react";
+function Navbar({
+  role = "donor",
+  title = "Dashboard Overview",
+  subtitle = "Welcome back! Here's what's happening today."
+}) {
+  const user = getUser(role);
+  const displayName =
+    role === "ngo"
+      ? user?.ngoName || "NGO Account"
+      : user?.organizationName || "Donor Account";
+  const displayRole =
+    role === "ngo"
+      ? "NGO Partner"
+      : user?.organizationType
+        ? `Donor · ${user.organizationType}`
+        : "Food Donor";
 
-function Navbar() {
   return (
     <header className="navbar">
       <div>
-        <h2>Dashboard Overview</h2>
-        <p>Welcome back! Here's what's happening today.</p>
+        <h2>{title}</h2>
+        <p>{subtitle}</p>
       </div>
 
       <div className="navbar-actions">
-        <div className="search-box">
-          <Search size={18} />
-          <input type="text" placeholder="Search..." />
-        </div>
-
-        <button className="notification-btn">
-          <Bell size={20} />
-          <span className="notification-dot"></span>
-        </button>
-
         <div className="profile">
           <UserCircle size={34} />
           <div>
-            <strong>MealBridge Admin</strong>
-            <span>Administrator</span>
+            <strong>{displayName}</strong>
+            <span>{displayRole}</span>
           </div>
         </div>
       </div>

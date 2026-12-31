@@ -47,7 +47,11 @@ function NGODashboard() {
       <Sidebar role="ngo" />
 
       <main className="main-content">
-        <Navbar role="ngo" />
+        <Navbar
+          role="ngo"
+          title="NGO Dashboard"
+          subtitle="Discover available food donations and track collections."
+        />
 
         <section className="dashboard-content">
           <div className="page-heading">

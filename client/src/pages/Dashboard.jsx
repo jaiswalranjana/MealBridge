@@ -48,7 +48,11 @@ const completedFood = donations
       <Sidebar role="donor" />
 
       <main className="main-content">
-        <Navbar />
+        <Navbar
+          role="donor"
+          title="Donor Dashboard"
+          subtitle="Track your surplus food listings and NGO requests."
+        />
 
         <section className="dashboard-content">
           <div className="page-heading">
