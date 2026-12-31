@@ -623,6 +623,11 @@ a.menu-item {
   box-shadow: 0 3px 12px rgba(20, 50, 30, 0.03);
 }
 
+.donation-card.urgent-card {
+  border-color: #ebc98c;
+  box-shadow: 0 3px 14px rgba(180, 120, 20, 0.08);
+}
+
 .donation-card-top {
   display: flex;
   justify-content: space-between;

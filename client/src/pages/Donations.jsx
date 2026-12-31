@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
 import {
@@ -9,27 +9,58 @@ import {
   RefreshCw,
   CheckCheck,
   ClipboardList,
-  PlusCircle
+  PlusCircle,
+  AlertTriangle
 } from "lucide-react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import FeedbackBanner from "../components/FeedbackBanner";
+import SearchFilterBar from "../components/SearchFilterBar";
+import PaginationControls from "../components/PaginationControls";
+
+const DEFAULT_FILTERS = {
+  search: "",
+  location: "",
+  foodType: "All",
+  status: "All",
+  sort: "newest"
+};
+
+const DONOR_STATUS_OPTIONS = [
+  "All",
+  "Available",
+  "Requested",
+  "Accepted",
+  "Completed",
+  "Expired"
+];
 
 function Donations() {
   const navigate = useNavigate();
   const [donations, setDonations] = useState([]);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
-  const fetchDonations = async () => {
+  const loadDonations = useCallback(async (activeFilters, activePage) => {
     setLoading(true);
-    setFeedback(null);
     try {
       const response = await api.get("/donations/mine", {
-        authRole: "donor"
+        authRole: "donor",
+        params: {
+          ...activeFilters,
+          paginate: true,
+          page: activePage,
+          limit: 9
+        }
       });
-      setDonations(response.data);
+      setDonations(response.data.items);
+      setTotal(response.data.total);
+      setTotalPages(response.data.totalPages);
     } catch (error) {
       console.error("Error fetching donations:", error);
       setFeedback({
@@ -39,40 +70,24 @@ function Donations() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    let ignore = false;
+    const timer = setTimeout(() => {
+      loadDonations(filters, page);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [filters, page, loadDonations]);
 
-    const loadDonations = async () => {
-      try {
-        const response = await api.get("/donations/mine", {
-          authRole: "donor"
-        });
-        if (!ignore) {
-          setDonations(response.data);
-        }
-      } catch (error) {
-        console.error("Error fetching donations:", error);
-        if (!ignore) {
-          setFeedback({
-            type: "error",
-            message:
-              error.response?.data?.message || "Unable to fetch donations."
-          });
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
+  const handleFilterChange = (nextFilters) => {
+    setFilters(nextFilters);
+    setPage(1);
+  };
 
-    loadDonations();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  const handleReset = () => {
+    setFilters(DEFAULT_FILTERS);
+    setPage(1);
+  };
 
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
@@ -84,11 +99,11 @@ function Donations() {
     setFeedback(null);
     try {
       await api.delete(`/donations/${id}`, { authRole: "donor" });
-      setDonations((prev) => prev.filter((donation) => donation._id !== id));
       setFeedback({
         type: "success",
         message: "Donation deleted successfully."
       });
+      await loadDonations(filters, page);
     } catch (error) {
       console.error("Delete error:", error);
       setFeedback({
@@ -153,7 +168,7 @@ function Donations() {
               <button
                 type="button"
                 className="refresh-btn"
-                onClick={fetchDonations}
+                onClick={() => loadDonations(filters, page)}
               >
                 <RefreshCw size={16} /> Refresh
               </button>
@@ -173,9 +188,18 @@ function Donations() {
             onClose={() => setFeedback(null)}
           />
 
+          <SearchFilterBar
+            filters={filters}
+            statusOptions={DONOR_STATUS_OPTIONS}
+            onChange={handleFilterChange}
+            onReset={handleReset}
+          />
+
           <div className="donations-count">
             <Package size={20} />
-            <span>{donations.length} Total Donations</span>
+            <span>
+              {total} Matching Donation{total === 1 ? "" : "s"}
+            </span>
           </div>
 
           {loading ? (
@@ -183,96 +207,117 @@ function Donations() {
           ) : donations.length === 0 ? (
             <div className="no-donations">
               <Package size={40} />
-              <h3>No donations yet</h3>
-              <p>Add your first food donation to get started.</p>
+              <h3>No matching donations</h3>
+              <p>Try clearing your filters or add a new food donation.</p>
             </div>
           ) : (
-            <div className="donations-grid">
-              {donations.map((donation) => {
-                const canDelete = !["Accepted", "Completed"].includes(
-                  donation.status
-                );
+            <>
+              <div className="donations-grid">
+                {donations.map((donation) => {
+                  const canDelete = !["Accepted", "Completed"].includes(
+                    donation.status
+                  );
 
-                return (
-                  <div className="donation-card" key={donation._id}>
-                    <div className="donation-card-top">
-                      <span className="food-type">{donation.foodType}</span>
-                      <span
-                        className={`status ${donation.status.toLowerCase()}`}
-                      >
-                        {donation.status}
-                      </span>
-                    </div>
-
-                    <h2>{donation.foodName}</h2>
-                    <p className="donation-quantity">
-                      {donation.quantity} servings
-                    </p>
-
-                    <button
-                      type="button"
-                      className="view-details-link"
-                      onClick={() => navigate(`/donations/${donation._id}`)}
+                  return (
+                    <div
+                      className={`donation-card ${
+                        donation.expiringSoon ? "urgent-card" : ""
+                      }`}
+                      key={donation._id}
                     >
-                      View full details &amp; safety notes
-                    </button>
+                      <div className="donation-card-top">
+                        <span className="food-type">{donation.foodType}</span>
+                        <div className="badge-group">
+                          {donation.expiringSoon && (
+                            <span className="status expiring-soon">
+                              <AlertTriangle size={11} /> Soon
+                            </span>
+                          )}
+                          <span
+                            className={`status ${donation.status.toLowerCase()}`}
+                          >
+                            {donation.status}
+                          </span>
+                        </div>
+                      </div>
 
-                    <div className="donation-detail">
-                      <MapPin size={16} />
-                      <span>{donation.location}</span>
-                    </div>
-
-                    <div className="donation-detail">
-                      <Clock size={16} />
-                      <span>
-                        Deadline: {new Date(donation.expiryDate).toLocaleString()}
-                      </span>
-                    </div>
-
-                    {donation.description && (
-                      <p className="donation-description">
-                        {donation.description}
+                      <h2>{donation.foodName}</h2>
+                      <p className="donation-quantity">
+                        {donation.quantity} servings
                       </p>
-                    )}
 
-                    {donation.status === "Requested" && (
                       <button
                         type="button"
-                        className="primary-btn request-btn"
-                        onClick={() => navigate("/donor/requests")}
+                        className="view-details-link"
+                        onClick={() => navigate(`/donations/${donation._id}`)}
                       >
-                        <ClipboardList size={16} /> Review NGO Requests
+                        View full details &amp; safety notes
                       </button>
-                    )}
 
-                    {donation.status === "Accepted" && (
-                      <button
-                        type="button"
-                        className="primary-btn request-btn"
-                        disabled={busyId === donation._id}
-                        onClick={() => handleComplete(donation._id)}
-                      >
-                        <CheckCheck size={16} />
-                        {busyId === donation._id
-                          ? "Updating..."
-                          : "Mark Collected / Completed"}
-                      </button>
-                    )}
+                      <div className="donation-detail">
+                        <MapPin size={16} />
+                        <span>{donation.location}</span>
+                      </div>
 
-                    {canDelete && (
-                      <button
-                        type="button"
-                        className="delete-btn"
-                        disabled={busyId === donation._id}
-                        onClick={() => handleDelete(donation._id)}
-                      >
-                        <Trash2 size={16} /> Delete Donation
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                      <div className="donation-detail">
+                        <Clock size={16} />
+                        <span>
+                          Deadline:{" "}
+                          {new Date(donation.expiryDate).toLocaleString()}
+                        </span>
+                      </div>
+
+                      {donation.description && (
+                        <p className="donation-description">
+                          {donation.description}
+                        </p>
+                      )}
+
+                      {donation.status === "Requested" && (
+                        <button
+                          type="button"
+                          className="primary-btn request-btn"
+                          onClick={() => navigate("/donor/requests")}
+                        >
+                          <ClipboardList size={16} /> Review NGO Requests
+                        </button>
+                      )}
+
+                      {donation.status === "Accepted" && (
+                        <button
+                          type="button"
+                          className="primary-btn request-btn"
+                          disabled={busyId === donation._id}
+                          onClick={() => handleComplete(donation._id)}
+                        >
+                          <CheckCheck size={16} />
+                          {busyId === donation._id
+                            ? "Updating..."
+                            : "Mark Collected / Completed"}
+                        </button>
+                      )}
+
+                      {canDelete && (
+                        <button
+                          type="button"
+                          className="delete-btn"
+                          disabled={busyId === donation._id}
+                          onClick={() => handleDelete(donation._id)}
+                        >
+                          <Trash2 size={16} /> Delete Donation
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <PaginationControls
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </section>
       </main>
