@@ -3,6 +3,7 @@ const router = express.Router();
 
 const NGO = require("../models/NGO");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 // POST: Register a new NGO
 router.post("/register", async (req, res) => {
@@ -15,10 +16,24 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    const existingNGO = await NGO.findOne({ email });
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
+        message: "Please provide a valid email address"
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters"
+      });
+    }
+
+    const existingNGO = await NGO.findOne({ email: normalizedEmail });
 
     if (existingNGO) {
-      return res.status(400).json({
+      return res.status(409).json({
         message: "NGO already registered with this email"
       });
     }
@@ -26,11 +41,11 @@ router.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newNGO = new NGO({
-      ngoName,
-      email,
+      ngoName: ngoName.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      phone,
-      location
+      phone: phone.trim(),
+      location: location.trim()
     });
 
     await newNGO.save();
@@ -38,11 +53,22 @@ router.post("/register", async (req, res) => {
     res.status(201).json({
       message: "NGO registered successfully!"
     });
-
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "NGO already registered with this email"
+      });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        message: "Invalid registration details. Please check your inputs."
+      });
+    }
+
+    console.error("NGO registration error:", error);
     res.status(500).json({
-      message: "NGO registration failed",
-      error: error.message
+      message: "NGO registration failed. Please try again later."
     });
   }
 });
@@ -58,7 +84,9 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const ngo = await NGO.findOne({ email });
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const ngo = await NGO.findOne({ email: normalizedEmail });
 
     if (!ngo) {
       return res.status(401).json({
@@ -66,10 +94,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      ngo.password
-    );
+    const isPasswordValid = await bcrypt.compare(password, ngo.password);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -77,7 +102,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const token = require("jsonwebtoken").sign(
+    const token = jwt.sign(
       { id: ngo._id, role: "ngo" },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
@@ -90,14 +115,14 @@ router.post("/login", async (req, res) => {
         id: ngo._id,
         ngoName: ngo.ngoName,
         email: ngo.email,
+        phone: ngo.phone,
         location: ngo.location
       }
     });
-
   } catch (error) {
+    console.error("NGO login error:", error);
     res.status(500).json({
-      message: "NGO login failed",
-      error: error.message
+      message: "NGO login failed. Please try again later."
     });
   }
 });
