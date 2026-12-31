@@ -17,6 +17,7 @@ import Navbar from "../components/Navbar";
 import FeedbackBanner from "../components/FeedbackBanner";
 import SearchFilterBar from "../components/SearchFilterBar";
 import PaginationControls from "../components/PaginationControls";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 const DEFAULT_FILTERS = {
   search: "",
@@ -203,7 +204,7 @@ function Donations() {
           </div>
 
           {loading ? (
-            <p className="loading-text">Loading donations...</p>
+            <LoadingSkeleton count={6} />
           ) : donations.length === 0 ? (
             <div className="no-donations">
               <Package size={40} />

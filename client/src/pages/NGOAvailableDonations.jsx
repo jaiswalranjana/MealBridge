@@ -16,6 +16,7 @@ import FeedbackBanner from "../components/FeedbackBanner";
 import RequestModal from "../components/RequestModal";
 import SearchFilterBar from "../components/SearchFilterBar";
 import PaginationControls from "../components/PaginationControls";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import api from "../api/api";
 
 const DEFAULT_FILTERS = {
@@ -170,7 +171,7 @@ function NGOAvailableDonations() {
           </div>
 
           {loading ? (
-            <p className="loading-text">Loading available donations...</p>
+            <LoadingSkeleton count={6} />
           ) : donations.length === 0 ? (
             <div className="no-donations">
               <Package size={40} />

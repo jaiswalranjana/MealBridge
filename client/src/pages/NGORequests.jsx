@@ -11,6 +11,7 @@ import {
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import FeedbackBanner from "../components/FeedbackBanner";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import api from "../api/api";
 
 const STATUS_TABS = ["All", "Pending", "Accepted", "Completed", "Rejected", "Cancelled"];
@@ -150,7 +151,7 @@ function NGORequests() {
           </div>
 
           {loading ? (
-            <p className="loading-text">Loading your requests...</p>
+            <LoadingSkeleton count={3} />
           ) : filteredRequests.length === 0 ? (
             <div className="no-donations">
               <ClipboardList size={40} />
