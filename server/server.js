@@ -7,6 +7,7 @@ const donationRoutes = require("./routes/donationRoutes");
 const ngoRoutes = require("./routes/ngoRoutes");
 const donorRoutes = require("./routes/donorRoutes");
 const requestRoutes = require("./routes/requestRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 const { markExpiredDonations } = require("./utils/expiryHelper");
 
 const app = express();
@@ -31,6 +32,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/ngos", ngoRoutes);
 app.use("/api/donors", donorRoutes);
 app.use("/api/requests", requestRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // Health / default route
 app.get("/", (req, res) => {
