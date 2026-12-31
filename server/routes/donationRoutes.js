@@ -1,9 +1,17 @@
-
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const Donation = require("../models/Donation");
 const protect = require("../middleware/authMiddleware");
+
+const ALLOWED_FOOD_TYPES = [
+  "Cooked Food",
+  "Raw Food",
+  "Packaged Food",
+  "Bakery Items",
+  "Fruits & Vegetables"
+];
 
 // POST: Create donation (Donor only)
 router.post("/", protect("donor"), async (req, res) => {
@@ -17,13 +25,55 @@ router.post("/", protect("donor"), async (req, res) => {
       description
     } = req.body;
 
+    if (!foodName || !foodType || !quantity || !location || !expiryDate) {
+      return res.status(400).json({
+        message: "Food name, type, quantity, location, and expiry date are required."
+      });
+    }
+
+    const trimmedName = String(foodName).trim();
+    const trimmedLocation = String(location).trim();
+    const trimmedDescription = description ? String(description).trim() : "";
+
+    if (!trimmedName || !trimmedLocation) {
+      return res.status(400).json({
+        message: "Food name and location cannot be empty."
+      });
+    }
+
+    if (!ALLOWED_FOOD_TYPES.includes(foodType)) {
+      return res.status(400).json({
+        message: "Please select a valid food category."
+      });
+    }
+
+    const parsedQuantity = Number(quantity);
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1) {
+      return res.status(400).json({
+        message: "Quantity must be a whole number of at least 1 serving."
+      });
+    }
+
+    const parsedExpiry = new Date(expiryDate);
+    if (Number.isNaN(parsedExpiry.getTime())) {
+      return res.status(400).json({
+        message: "Please provide a valid expiry date and time."
+      });
+    }
+
+    if (parsedExpiry.getTime() <= Date.now()) {
+      return res.status(400).json({
+        message: "Expiry date must be in the future."
+      });
+    }
+
     const donation = new Donation({
-      foodName,
+      foodName: trimmedName,
       foodType,
-      quantity,
-      location,
-      expiryDate,
-      description,
+      quantity: parsedQuantity,
+      location: trimmedLocation,
+      expiryDate: parsedExpiry,
+      description: trimmedDescription,
       donor: req.user.id
     });
 
@@ -33,11 +83,16 @@ router.post("/", protect("donor"), async (req, res) => {
       message: "Donation created successfully!",
       donation: savedDonation
     });
-
   } catch (error) {
-    res.status(400).json({
-      message: "Failed to create donation",
-      error: error.message
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        message: "Invalid donation data. Please check your inputs."
+      });
+    }
+
+    console.error("Create donation error:", error);
+    res.status(500).json({
+      message: "Failed to create donation. Please try again later."
     });
   }
 });
@@ -50,11 +105,10 @@ router.get("/", async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.status(200).json(donations);
-
   } catch (error) {
+    console.error("Fetch donations error:", error);
     res.status(500).json({
-      message: "Failed to fetch donations",
-      error: error.message
+      message: "Failed to fetch donations. Please try again later."
     });
   }
 });
@@ -63,13 +117,20 @@ router.get("/", async (req, res) => {
 // PATCH: Update status (Only donation owner)
 router.patch("/:id/status", protect("donor"), async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid donation ID."
+      });
+    }
+
     const { status } = req.body;
 
     const allowedStatuses = [
       "Available",
       "Requested",
       "Accepted",
-      "Completed"
+      "Completed",
+      "Expired"
     ];
 
     if (!allowedStatuses.includes(status)) {
@@ -84,7 +145,7 @@ router.patch("/:id/status", protect("donor"), async (req, res) => {
         donor: req.user.id
       },
       { status },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updatedDonation) {
@@ -97,11 +158,10 @@ router.patch("/:id/status", protect("donor"), async (req, res) => {
       message: "Donation status updated successfully!",
       donation: updatedDonation
     });
-
   } catch (error) {
+    console.error("Update donation status error:", error);
     res.status(500).json({
-      message: "Failed to update donation status",
-      error: error.message
+      message: "Failed to update donation status. Please try again later."
     });
   }
 });
@@ -110,6 +170,12 @@ router.patch("/:id/status", protect("donor"), async (req, res) => {
 // DELETE: Remove donation (Only donation owner)
 router.delete("/:id", protect("donor"), async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid donation ID."
+      });
+    }
+
     const deletedDonation = await Donation.findOneAndDelete({
       _id: req.params.id,
       donor: req.user.id
@@ -124,11 +190,10 @@ router.delete("/:id", protect("donor"), async (req, res) => {
     res.status(200).json({
       message: "Donation deleted successfully!"
     });
-
   } catch (error) {
+    console.error("Delete donation error:", error);
     res.status(500).json({
-      message: "Failed to delete donation",
-      error: error.message
+      message: "Failed to delete donation. Please try again later."
     });
   }
 });
