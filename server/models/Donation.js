@@ -44,6 +44,17 @@ const donationSchema = new mongoose.Schema(
       type: String,
       enum: ["Available", "Requested", "Accepted", "Completed", "Expired"],
       default: "Available"
+    },
+
+    acceptedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "NGO",
+      default: null
+    },
+
+    completedAt: {
+      type: Date,
+      default: null
     }
   },
   { timestamps: true }
