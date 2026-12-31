@@ -209,6 +209,14 @@ function Donations() {
                       {donation.quantity} servings
                     </p>
 
+                    <button
+                      type="button"
+                      className="view-details-link"
+                      onClick={() => navigate(`/donations/${donation._id}`)}
+                    >
+                      View full details &amp; safety notes
+                    </button>
+
                     <div className="donation-detail">
                       <MapPin size={16} />
                       <span>{donation.location}</span>

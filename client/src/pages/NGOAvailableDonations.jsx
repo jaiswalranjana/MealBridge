@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Package,
   MapPin,
@@ -15,6 +16,7 @@ import RequestModal from "../components/RequestModal";
 import api from "../api/api";
 
 function NGOAvailableDonations() {
+  const navigate = useNavigate();
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState(null);
@@ -177,6 +179,14 @@ function NGOAvailableDonations() {
                     <p className="donation-quantity">
                       {donation.quantity} servings
                     </p>
+
+                    <button
+                      type="button"
+                      className="view-details-link"
+                      onClick={() => navigate(`/donations/${donation._id}`)}
+                    >
+                      View full details &amp; safety notes
+                    </button>
 
                     <div className="donation-detail">
                       <Building2 size={16} />

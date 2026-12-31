@@ -6,6 +6,7 @@ import NGOAvailableDonations from "./pages/NGOAvailableDonations";
 import NGORequests from "./pages/NGORequests";
 import AddDonation from "./pages/AddDonation";
 import Donations from "./pages/Donations";
+import DonationDetails from "./pages/DonationDetails";
 import DonorRequests from "./pages/DonorRequests";
 import NGORegister from "./pages/NGORegister";
 import NGOLogin from "./pages/NGOLogin";
@@ -128,6 +129,16 @@ function App() {
             <ProtectedRoute role="ngo">
               <NGORequests />
             </ProtectedRoute>
+          }
+        />
+
+        {/* Shared Donation Details Route */}
+        <Route
+          path="/donations/:id"
+          element={
+            <SharedProtectedRoute>
+              {(activeRole) => <DonationDetails role={activeRole} />}
+            </SharedProtectedRoute>
           }
         />
 
