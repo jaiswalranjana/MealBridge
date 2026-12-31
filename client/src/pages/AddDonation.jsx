@@ -22,42 +22,46 @@ function AddDonation() {
     });
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    const response = await axios.post(
-      "http://localhost:5000/api/donations",
-      formData
-    );
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/donations",
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("donorToken")}`
+          }
+        }
+      );
 
-    alert("Donation added successfully!");
+      alert("Donation added successfully!");
 
-    console.log("Saved donation:", response.data.donation);
+      console.log("Saved donation:", response.data.donation);
 
-    setFormData({
-      foodName: "",
-      foodType: "Cooked Food",
-      quantity: "",
-      location: "",
-      expiryDate: "",
-      description: ""
-    });
+      setFormData({
+        foodName: "",
+        foodType: "Cooked Food",
+        quantity: "",
+        location: "",
+        expiryDate: "",
+        description: ""
+      });
 
-  } catch (error) {
-    console.error("Donation error:", error);
+    } catch (error) {
+      console.error("Donation error:", error);
 
-    alert(
-      error.response?.data?.message ||
-      "Unable to save donation. Please try again."
-    );
-  }
-};
-
+      alert(
+        error.response?.data?.message ||
+        "Unable to save donation. Please try again."
+      );
+    }
+  };
 
   return (
     <div className="form-page">
-      <button className="back-btn" onClick={() => navigate("/")}>
+      <button className="back-btn" onClick={() => navigate("/donor/dashboard")}>
         <ArrowLeft size={17} /> Back to Dashboard
       </button>
 

@@ -1,17 +1,27 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Package, MapPin, Clock, Trash2, RefreshCw, CheckCircle} from "lucide-react";
+import {
+  Package,
+  MapPin,
+  Clock,
+  Trash2,
+  RefreshCw
+} from "lucide-react";
 
 function Donations() {
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const token = localStorage.getItem("donorToken");
+
   const fetchDonations = async () => {
+    setLoading(true);
     try {
       const response = await axios.get(
         "http://localhost:5000/api/donations"
       );
+
       setDonations(response.data);
     } catch (error) {
       console.error("Error fetching donations:", error);
@@ -22,7 +32,34 @@ function Donations() {
   };
 
   useEffect(() => {
-    fetchDonations();
+    let ignore = false;
+
+    const loadDonations = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:5000/api/donations"
+        );
+
+        if (!ignore) {
+          setDonations(response.data);
+        }
+      } catch (error) {
+        console.error("Error fetching donations:", error);
+        if (!ignore) {
+          alert("Unable to fetch donations.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDonations();
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleDelete = async (id) => {
@@ -34,7 +71,12 @@ function Donations() {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/donations/${id}`
+        `http://localhost:5000/api/donations/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       );
 
       setDonations((prev) =>
@@ -43,35 +85,43 @@ function Donations() {
 
     } catch (error) {
       console.error("Delete error:", error);
-      alert("Unable to delete donation.");
+      alert(
+        error.response?.data?.message ||
+        "Unable to delete donation."
+      );
     }
   };
 
-
   const handleStatusUpdate = async (id, newStatus) => {
-  try {
-    const response = await axios.patch(
-      `http://localhost:5000/api/donations/${id}/status`,
-      { status: newStatus }
-    );
+    try {
+      const response = await axios.patch(
+        `http://localhost:5000/api/donations/${id}/status`,
+        { status: newStatus },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
-    setDonations((prev) =>
-      prev.map((donation) =>
-        donation._id === id
-          ? response.data.donation
-          : donation
-      )
-    );
+      setDonations((prev) =>
+        prev.map((donation) =>
+          donation._id === id
+            ? response.data.donation
+            : donation
+        )
+      );
 
-    alert("Donation status updated successfully!");
-  } catch (error) {
-    console.error("Status update error:", error);
-    alert(
-      error.response?.data?.message ||
-      "Unable to update donation status."
-    );
-  }
-};
+      alert("Donation status updated successfully!");
+
+    } catch (error) {
+      console.error("Status update error:", error);
+      alert(
+        error.response?.data?.message ||
+        "Unable to update donation status."
+      );
+    }
+  };
 
   return (
     <div className="donations-page">
@@ -140,18 +190,18 @@ function Donations() {
               <div className="status-update">
                 <label>Update Status</label>
 
-                  <select
-               value={donation.status}
-               onChange={(e) =>
-                  handleStatusUpdate(donation._id, e.target.value)
+                <select
+                  value={donation.status}
+                  onChange={(e) =>
+                    handleStatusUpdate(donation._id, e.target.value)
                   }
-                   >
-               <option value="Available">Available</option>
-               <option value="Requested">Requested</option>
-             <option value="Accepted">Accepted</option>
-                <option value="Completed">Completed</option>
-            </select>
-             </div>
+                >
+                  <option value="Available">Available</option>
+                  <option value="Requested">Requested</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
 
               <button
                 className="delete-btn"
