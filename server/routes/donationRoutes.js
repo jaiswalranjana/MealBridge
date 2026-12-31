@@ -198,6 +198,77 @@ router.get("/", async (req, res) => {
 });
 
 
+// GET: Fetch a single donation by ID with donor details
+router.get("/:id", protect(["donor", "ngo"]), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid donation ID."
+      });
+    }
+
+    await markExpiredDonations();
+
+    const donation = await Donation.findById(req.params.id)
+      .populate("donor", "organizationName organizationType location phone email")
+      .populate("acceptedBy", "ngoName location phone");
+
+    if (!donation) {
+      return res.status(404).json({
+        message: "Donation not found."
+      });
+    }
+
+    const obj = donation.toObject();
+    if (!obj.donor) {
+      obj.donor = {
+        organizationName: "Legacy Donor",
+        organizationType: "Organization",
+        location: obj.location,
+        phone: "Not available"
+      };
+    }
+
+    obj.expiringSoon =
+      ["Available", "Requested"].includes(obj.status) && isExpiringSoon(donation);
+
+    if (req.user.role === "ngo") {
+      const myReq = await DonationRequest.findOne({
+        donation: donation._id,
+        ngo: req.user.id,
+        status: { $in: ["Pending", "Accepted", "Completed"] }
+      }).select("_id status pickupTime message donorNote createdAt");
+
+      obj.myRequest = myReq || null;
+      // Only expose donor phone/email to NGO once their request is accepted/completed
+      if (!myReq || !["Accepted", "Completed"].includes(myReq.status)) {
+        delete obj.donor.email;
+        delete obj.donor.phone;
+      }
+    } else if (req.user.role === "donor") {
+      const isOwner =
+        donation.donor && String(donation.donor._id) === String(req.user.id);
+      if (!isOwner) {
+        return res.status(403).json({
+          message: "You can only view full details for your own donations."
+        });
+      }
+      obj.pendingRequestCount = await DonationRequest.countDocuments({
+        donation: donation._id,
+        status: "Pending"
+      });
+    }
+
+    res.status(200).json(obj);
+  } catch (error) {
+    console.error("Fetch donation details error:", error);
+    res.status(500).json({
+      message: "Failed to fetch donation details. Please try again later."
+    });
+  }
+});
+
+
 // PATCH: Mark an accepted donation as completed (Only donation owner)
 router.patch("/:id/complete", protect("donor"), async (req, res) => {
   try {
